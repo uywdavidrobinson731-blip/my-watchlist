@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#111316">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://static.tvmaze.com https://*.tvmaze.com data:; connect-src https://bpdsthpvossyrvhkogib.supabase.co https://api.tvmaze.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>My Watchlist</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23edd0a1'/%3E%3Cpath d='M12 8h16v25l-8-6-8 6z' fill='%23111316'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#111316;--surface:#1c1f24;--stroke:#30343b;--sub:#a9afb9;--gold:#edce9e;--mint:#a2d4be;--text:#f8f6f1;font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg);font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+main{max-width:1240px;margin:auto;padding:26px 34px 60px}
+header,.spread,.title,footer,.actions,.tools,.find,.wordmark,button,#cloud{display:flex;align-items:center;gap:10px}
+header,.spread,.title,footer{justify-content:space-between}
+header{min-height:45px;padding-bottom:18px;border-bottom:1px solid var(--stroke)}
+.wordmark{font-size:11px;letter-spacing:.18em;font-weight:650;color:var(--gold)}
+.wordmark svg{width:15px;height:18px}
+button,input,select,textarea{font:inherit;font-size:14px;min-width:0;background:#202329;border:1px solid #363a41;border-radius:10px;color:inherit;padding:10px 13px}
+button{cursor:pointer;justify-content:center;white-space:nowrap;display:inline-flex;font-weight:550;gap:7px}
+button:hover,select:hover{background:#2b3037;border-color:#565a5e}
+button:disabled{opacity:.6;cursor:progress}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+svg:not(.wordmark svg){width:17px;height:17px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.7}
+.primary{background:var(--gold);color:#211c16;border-color:var(--gold)}
+.primary:hover{background:#f9dfb4;border-color:#f9dfb4}
+#cloud{font-size:13px;color:var(--mint);border-radius:25px;padding:6px 12px;background:#192624;border:1px solid #2b413b}
+#cloud[data-pending]{color:var(--gold);background:#30281e;border-color:#59442c}
+#cloud i{width:6px;height:6px;border-radius:10px;background:currentColor}
+.title{margin:28px 0}
+h1{font-size:clamp(33px,4.1vw,52px);font-weight:660;letter-spacing:-.047em;line-height:1.18}
+.title p,.gatecard p{color:var(--sub);font-size:14px;letter-spacing:.04em;margin-top:6px}
+h2{font-size:16px;font-weight:600}
+.overview{display:grid;grid-template-columns:1fr 1.14fr;gap:14px}
+.panel{border-radius:17px;padding:20px 22px;background:var(--surface);border:1px solid var(--stroke)}
+small,.text,.hint,.caption,footer{color:var(--sub);font-size:13px}
+.text,.text:hover{border:0;background:none;padding:2px 1px;font-weight:400}
+.text:hover,a:hover{color:var(--gold)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px -6px 12px;gap:2px}
+.metric{display:block;text-align:left;min-width:0;padding:4px 6px;background:none;border:1px solid transparent;font-weight:400}
+.metric[aria-pressed=true]{background:#342f29;border-color:#514434}
+.metric[aria-pressed=true] small,.metric[aria-pressed=true] b{color:var(--gold)}
+.metric b{font-size:clamp(22px,2.1vw,29px);font-weight:600;letter-spacing:-.04em;display:block;line-height:1.38}
+.metric small{font-size:12px;white-space:nowrap}
+#timeStats b{font-size:clamp(18px,1.92vw,26px)}
+#timeStats .metric:first-child b{color:var(--gold)}
+.metric em{font:500 13px/1.2 system-ui;color:var(--sub);margin-left:2px}
+.bar{height:4px;border-radius:6px;overflow:hidden;background:#34383f}
+.bar i{display:block;background:var(--gold);height:100%;min-width:0;border-radius:4px}
+#timeProgress{background:var(--mint)}
+.tools{margin:27px 0 0}.find{flex:1;position:relative}
+.find svg{position:absolute;left:14px;color:var(--sub)}
+.find input{width:100%;padding-left:42px}
+.tools select,.tools input{height:44px;background-color:var(--surface)}
+.tools select{min-width:123px}
+.caption{margin:15px 0}.caption span{color:#555b64;margin:0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:24px 16px;align-items:start}
+.tile{min-width:0;padding:0 0 13px;background:var(--surface);overflow:hidden;border-radius:14px;border:1px solid var(--stroke);display:flex;flex-direction:column;gap:9px;position:relative}
+.tile>:not(.poster){margin-inline:12px}
+.poster{aspect-ratio:2/3;isolation:isolate;position:relative;display:grid;place-items:center;text-align:center;padding:18px;overflow:hidden;background:linear-gradient(155deg,#49403b,#242632 65%,#181c23);color:var(--gold)}
+.poster span{font:italic 23px/1.1 Georgia,serif;overflow-wrap:anywhere}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster .badge{position:absolute;bottom:10px;left:10px;font-size:12px;background:#12171cee;padding:4px 9px;border-radius:6px;color:var(--mint)}
+.tile .rating{font-size:12px;color:var(--sub);gap:3px}
+.rating b{color:var(--gold);font-weight:600}
+a{color:inherit;text-decoration:none}
+h3{font-size:17px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.en{font-size:13px;color:var(--sub);text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.meta{font-size:12px;color:var(--sub);margin-top:-2px}
+.tile select{padding:7px 9px;max-width:100%}
+details{font-size:13px}summary{color:var(--sub);cursor:pointer;font-size:13px}details[open] summary{margin-bottom:11px}
+details .text{color:var(--gold)}details p{margin:8px 0;color:var(--sub);overflow-wrap:anywhere}
+label{display:block;color:var(--sub);font-size:13px}
+label input:not([type=checkbox]),textarea{display:block;width:100%;margin:5px 0 12px;color:var(--text);background:#15181c;resize:vertical}
+.find input:not([type=checkbox]){margin:0;background:var(--surface)}
+input[type=checkbox]{accent-color:var(--gold)}
+dialog,.gatecard{background:#1d2025;border:1px solid #3a3e45;color:inherit;padding:28px;border-radius:19px;width:min(420px,92vw);max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#05070bbb;backdrop-filter:blur(5px)}
+dialog h2{font-size:21px;margin:0 0 17px}
+dialog p{margin:16px 0;font-size:14px;line-height:1.8;color:#d2d5db}
+.close{position:absolute;right:16px;top:15px;background:none;border:0;font-size:23px;padding:3px 9px;color:var(--sub)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#newform>.primary{width:100%;margin-top:15px}
+#gate{display:grid;place-items:center;min-height:73vh}
+.gatecard{padding:38px;text-align:center;background:radial-gradient(ellipse at 50% -30%,#403732,transparent 65%),var(--surface)}
+.film{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 20px;border-radius:18px;color:#18181a;background:var(--gold);font-size:22px}
+.gatecard h1{font-size:38px}.gatecard .hint{font-size:12px;margin-top:18px;letter-spacing:0}
+#join{text-align:left;display:grid;gap:11px;margin-top:30px}
+#join input{background:#14171b}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 19px;border-radius:16px;background:#f0dfc4;color:#161719;z-index:10;max-width:90vw;width:max-content;font-size:14px}
+footer{border-top:1px solid var(--stroke);margin-top:30px;padding-top:22px;flex-wrap:wrap}
+@media(max-width:990px){.overview{grid-template-columns:1fr}.panel{padding:15px 18px}.metrics{margin:11px -5px}.metric b,#timeStats b{font-size:24px}}
+@media(max-width:720px){
+ main{padding:14px 14px 36px}.wordmark{font-size:9px;letter-spacing:.1em;gap:5px}
+ header{padding-bottom:12px}.title{margin:20px 0;align-items:start;flex-direction:column;gap:14px}
+ .actions{width:100%}.actions button{flex:1;padding:8px}
+ .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:18px}
+ .tools .find{grid-column:1/-1}.tools select{min-width:0;width:100%;padding:7px;font-size:13px}
+ .panel{padding:13px 12px}.overview{gap:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 9px}
+ .tile{border-radius:11px;gap:7px}.tile>:not(.poster){margin-inline:8px}
+ .metric b,#timeStats b{font-size:clamp(16px,4.35vw,23px)}.metric{padding:4px 3px}.metric small,.metric em{font-size:11px}
+ .tile .rating,.tile .meta{font-size:11px}h3{font-size:15px}summary,.en{font-size:12px}.poster span{font-size:17px}
+ input,textarea{font-size:16px}dialog,.gatecard{padding:23px}.gatecard h1{font-size:34px}
+}
+@media(max-width:385px){.metric small{font-size:10px}#timeStats{grid-template-columns:1fr 1fr}.wordmark{letter-spacing:0}.tile .rating{flex-wrap:wrap}}
+</style></head>
+<body>
+<main>
+<header><div class="wordmark"><svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor"><path d="M2 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v20l-8-5-8 5z"/></svg>THE PERSONAL TV COLLECTION</div>
+<button id="cloud" hidden><i></i><span id="state">同步中</span><span aria-hidden="true">⌄</span></button></header>
+<section id="gate">
+<div class="gatecard">
+<div class="film" aria-hidden="true"><b>▶</b></div>
+<h1>My Watchlist</h1><p>故事还在继续</p>
+<form id="join">
+<label for="pass">私人同步码</label>
+<input id="pass" type="password" placeholder="粘贴同步码" autocomplete="off" required spellcheck="false">
+<button class="primary" id="enter">打开我的剧单</button>
+</form>
+<p class="hint" id="gateInfo" role="status">在已连接的设备上，点右上角「已同步」复制同步码。</p>
+</div></section>
+<div id="app" hidden>
+<div class="title"><div><h1>My Watchlist</h1><p>故事还在继续 · 我的私人追剧收藏</p></div><div class="actions">
+<button id="random"><svg viewBox="0 0 24 24"><path d="M3 6h2c7 0 7 12 14 12h2m-4-4 4 4-4 4M3 18h2c2 0 3-1 4-3m6-7c1-1 2-2 4-2h2m-4-4 4 4-4 4"/></svg>随机选剧</button>
+<button id="add" class="primary">＋ 新增剧集</button></div></div>
+<div class="overview">
+<section class="panel"><div class="spread"><h2>追剧进度</h2><small id="countProgress"></small></div>
+<div class="metrics" id="stats"></div><div class="bar"><i id="progress"></i></div></section>
+<section class="panel"><div class="spread"><h2>观看时长</h2><button class="text" id="method">统计说明 ⓘ</button></div>
+<div class="metrics" id="timeStats"></div><div class="bar"><i id="timeProgress"></i></div></section>
+</div>
+<div class="tools">
+<label class="find"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" placeholder="搜索中英文剧名" aria-label="搜索中英文剧名"></label>
+<select id="status" aria-label="观看状态"><option>全部状态</option><option>未看</option><option>想看</option><option>在看</option><option>已看完</option><option>弃剧</option><option>想重温</option><option>有新集</option></select>
+<select id="year" aria-label="首播年份"><option>全部年份</option></select>
+<select id="sort" aria-label="排序"><option value="year">首播年份</option><option value="rating">IMDb评分</option><option value="votes">评分人数</option><option value="recent">最近更新</option></select></div>
+<div class="spread caption"><div id="count" aria-live="polite"></div><div><button id="export" class="text">备份记录</button> <span> / </span> <button id="import" class="text">恢复备份</button><input type="file" id="file" accept=".json,application/json" hidden></div></div>
+<div class="grid" id="grid"></div>
+<footer><span id="fresh"></span><span>资料来自 <a href="https://developer.imdb.com/non-commercial-datasets/" target="_blank" rel="noopener">IMDb</a> 与 <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a></span></footer>
+</div></main>
+<dialog id="manage"><button class="close" aria-label="关闭">×</button><h2>设备与同步</h2>
+<p id="syncInfo"></p><p id="timing"></p>
+<button id="syncNow">立即同步</button> <button id="copy" class="primary">复制同步码</button>
+<p class="hint">在另一台设备打开同一网址，粘贴同步码。持有此码的人可以查看和编辑你的剧单，请私下保存。</p>
+<p class="hint">从 V2.4 迁移时，先在旧页面点「备份记录」，再在这里点「恢复备份」。</p>
+<button id="logout" class="text">断开本机并清除本机缓存</button></dialog>
+<dialog id="methodDlg"><button class="close" aria-label="关闭">×</button><h2>观看时长怎么计算</h2><p id="exact"></p><p>按累计已看集数，依次相加每集正片时长。已看完和想重温会记到标记当日的最后一集，新集需单独记录。重看不重复计时。</p>
+<p>英语剧仅按剧集语言归类。缺失的片长优先用同剧均值估算，缺乏依据的暂不计时。旧版分集档案完整保留，自动追加能确认已播的新集。</p><p id="quality"></p></dialog>
+<dialog id="dlg"><button class="close" aria-label="关闭">×</button><form id="newform"><h2>新增剧集</h2>
+<label>中文名<input name="cn" required maxlength="100"></label><label>英文名<input name="en" maxlength="150"></label>
+<label>首播年份<input name="year" type="number" min="1880" max="2200"></label>
+<label>IMDb 链接或编号（可选）<input name="imdb" placeholder="tt…" maxlength="250"></label>
+<p class="hint">填写 IMDb 编号后，将随每日任务更新。如果想马上记进度，可以先填下方信息。</p>
+<div class="two"><label>集数<input name="episodes" type="number" min="1" max="5000"></label><label>每集分钟数<input name="minutes" type="number" min="1" max="600"></label></div>
+<label><input type="checkbox" name="english"> 英语剧</label>
+<button class="primary" type="submit">添加到收藏</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const statuses=['未看','想看','在看','已看完','弃剧','想重温'];
+const imdb=x=>x.imdb||String(x.url||'').match(/tt\d{7,12}/)?.[0]||'';
+const sum=a=>a.reduce((t,v)=>t+v,0);
+const episode=(s,e)=>'S'+String(s).padStart(2,'0')+'E'+String(e).padStart(2,'0');
+const finished=s=>s==='已看完'||s==='想重温';
+function enrich(x,meta){
+ const id=imdb(x),m=meta[id]||{},minutes=[...(x.minutes||[])],keys=[...(x.episodeKeys||[])];
+ let estimated=x.estimated||0;
+ const known=new Set(keys.map(([s,n])=>s+'-'+n));
+ const last=keys.filter(([s,n])=>s>0&&s<999&&n>0&&n<999).at(-1)||[0,0];
+ const mean=minutes.length?sum(minutes)/minutes.length:m.average||0;
+ for(const [s,n,d] of m.episodes||[]){
+   if(known.has(s+'-'+n)||s<last[0]||s===last[0]&&n<=last[1]||!s||!n)continue;
+   if(!d)estimated++;
+   minutes.push(d||mean);keys.push([s,n]);known.add(s+'-'+n)
+ }
+ return {...x,minutes,episodeKeys:keys,imdb:id,estimated,total:sum(minutes),rating:m.rating??x.rating,votes:m.votes??x.votes,english:x.english??(m.language==='English'),meta:m}
+}
+function parseProgress(x,value){
+ let p=String(value||'').trim().match(/S(\d+)\s*E(\d+)/i);
+ if(!p)return null;
+ const n=x.episodeKeys.findIndex(([s,e])=>s===+p[1]&&e===+p[2]);return n<0?null:n+1;
+}
+function watched(x,r={}){
+ const len=x.minutes.length;
+ if(r.watched!==undefined&&r.watched!=='')return Math.max(0,Math.min(len,Math.floor(Number(r.watched)||0)));
+ if(finished(r.status))return len;
+ return parseProgress(x,r.progress)??(x.id===322&&r.status==='在看'?Math.min(8,len):0)
+}
+const seen=(x,r)=>sum(x.minutes.slice(0,watched(x,r)));
+function patchFor(x,r,k,v){
+ const p={[k]:v,updated:Date.now()},len=x.minutes.length;
+ if(k==='status'){
+   if(finished(v))p.watched=len;
+   else if(v==='未看'||v==='想看'){p.watched=0;p.progress=''}
+   else p.watched=watched(x,r)
+ }
+ if(k==='progress'){
+   const n=parseProgress(x,v);if(n!==null)p.watched=n;
+ }
+ if(k==='watched'){
+   p.watched=Math.min(len,Math.max(0,Math.floor(+v||0)));
+   if(parseProgress(x,r.progress)!==null){let key=x.episodeKeys[p.watched-1];p.progress=key&&key[0]!==999?episode(...key):''}
+ }
+ if(k!=='status'&&p.watched!==undefined){
+   if(p.watched>0&&['未看','想看'].includes(r.status||'未看')||finished(r.status)&&p.watched<len)p.status='在看';
+ }
+ return p;
+}
+function merge(a,b){
+ let records={...a.records},extras={...a.extras,...b.extras};
+ for(let [id,p] of Object.entries(b.records||{}))records[id]={...records[id],...p};
+ return {records,extras}
+}
+const root='https://bpdsthpvossyrvhkogib.supabase.co',pub='sb_publishable_W2FZVSMRikC3eDxO8GlVqQ_ABVjB-Y7',ns='watchcloud.v3.';
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const read=(key,def)=>{try{return JSON.parse(localStorage.getItem(ns+key))??def}catch{return def}};
+const save=(key,v)=>{try{localStorage.setItem(ns+key,JSON.stringify(v));return true}catch{return false}};
+let code=read('key',''),base=[],list=[],byId=new Map(),source=read('data',null);
+let rev=-1,mrev=-1,meta={},records={},extras={},rated,air,busy=false,again=false,online=false,lastSync=0,timeout,noticeTimer,dirty=false;
+const blank=()=>({records:{},extras:{}});
+let pending=read('pending',blank()),sending=blank();
+const changed=p=>Object.keys(p.records).length+Object.keys(p.extras).length;
+const rec=id=>records[id]||{},st=id=>rec(id).status||'未看';
+const asDate=val=>val?new Date(val).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'尚未更新';
+const duration=n=>Math.floor(Math.round(n)/60)+' 小时 '+Math.round(n)%60+' 分钟';
+const hrs=n=>(n/60).toLocaleString('zh-CN',{maximumFractionDigits:1});
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;$('toast').hidden=false;noticeTimer=setTimeout(()=>$('toast').hidden=true,3500)}
+function state(s){
+ $('state').textContent=s;$('cloud').toggleAttribute('data-pending',s!=='已同步');
+ $('syncInfo').textContent=s+' · 最近同步 '+asDate(lastSync);
+ $('timing').textContent='IMDb 评分 '+asDate(rated)+' · 分集资料 '+asDate(air)+'。每日自动检查，数据源未匹配时沿用已有资料。';
+ $('fresh').textContent='IMDb '+asDate(rated)+' · 分集 '+asDate(air)
+}
+function cached(){
+ const ok=save('data',{rev,mrev,records,extras,meta,rated,air});
+ if(!ok)notice('本机存储空间不足，请及时备份');
+}
+async function decode(s){
+ const packed=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const unpacked=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+ const out=JSON.parse(await new Response(unpacked).text());
+ if(out.length!==322||new Set(out.map(imdb)).size!==322)throw Error('seed');
+ return out
+}
+async function api(params){
+ const res=await fetch(root+'/rest/v1/rpc/watch_sync',{method:'POST',headers:{'Content-Type':'application/json',apikey:pub},body:JSON.stringify({access_code:code,...params}),cache:'no-store',signal:AbortSignal.timeout(24000)});
+ if(!res.ok){let obj=await res.json().catch(()=>({}));throw Error(obj.code==='42501'?'denied':obj.message?.includes('Conflict')?'conflict':'服务暂不可用 '+res.status)}
+ return res.json()
+}
+function build(){list=[...base,...Object.values(extras)].map(x=>enrich(x,meta));byId=new Map(list.map(x=>[String(x.id),x]));years()}
+function showApp(){$('gate').hidden=true;$('app').hidden=false;$('cloud').hidden=false}
+function spinner(v){$('enter').disabled=v;$('enter').textContent=v?'正在连接…':'打开我的剧单'}
+function journal(){save('pending',merge(sending,pending))}
+function queue(change){
+ pending=merge(pending,change);journal();cached();state('待同步');clearTimeout(timeout);timeout=setTimeout(()=>sync(),550)
+}
+async function sync(restore=null){
+ if(!code)return;
+ if(busy){if(restore)throw Error('请稍候再试');again=true;return}
+ busy=true;again=false;clearTimeout(timeout);spinner(true);
+ const first=!base.length;
+ sending=pending;pending=blank();
+ if(first||changed(sending)||restore)state('同步中');
+ try{
+   const out=await api({since_rev:rev,meta_rev:mrev,get_seed:first,changes:restore||sending,restoring:!!restore});
+   if(first){base=await decode(out.seed);save('base',out.seed);save('key',code);showApp();$('pass').value=''}
+   const prevExtras=JSON.stringify(extras),previous=JSON.stringify(records);
+   if(out.records){({records,extras}=merge({records:out.records,extras:out.extras},pending))}
+   const rebuild=!!out.meta||first||prevExtras!==JSON.stringify(extras);
+   if(out.meta)meta=out.meta;
+   rev=out.rev;mrev=out.mrev;rated=out.rated;air=out.aired;
+   if(rebuild)build();
+   if(rebuild||restore||previous!==JSON.stringify(records)){if(!restore&&!first&&$('grid').contains(document.activeElement)){dirty=true;stats()}else render()}
+   if(rebuild||out.records||first)cached();
+   if(changed(sending)||restore){sending=blank();journal()}lastSync=Date.now();online=true;state(changed(pending)?'待同步':'已同步');
+   if(restore)notice('已恢复备份并同步')
+ }catch(e){
+   if(changed(sending)){pending=merge(sending,pending);sending=blank();journal()}online=false;
+   const bad=e.message==='denied';
+   state(bad?'同步码无效':'离线待同步');
+   if(first&&bad)code='';
+   if(first)$('gateInfo').textContent=bad?'同步码无效，请在已连接设备上重新复制。':e.message==='seed'?'剧单校验失败，请重试。':'暂时无法连接，请检查网络或使用新版浏览器重试。';
+   if(restore)alert(e.message==='conflict'?'云端已有新记录，已停止覆盖，请先同步再核对。':'恢复未确认成功，请检查网络并重新同步。')
+ }finally{
+   spinner(false);busy=false;if(again||online&&changed(pending))timeout=setTimeout(()=>sync(),200)
+ }
+}
+const newCount=x=>finished(st(x.id))?Math.max(0,x.minutes.length-watched(x,rec(x.id))):0;
+const chooseYear=()=>$('year').value||'全部年份';
+function years(){
+ const y=chooseYear(),ys=[...new Set(list.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a);
+ $('year').innerHTML='<option>全部年份</option>'+ys.map(y=>'<option>'+esc(y)+'</option>').join('');
+ if(ys.some(v=>String(v)===y))$('year').value=y
+}
+function filtered(){
+ const q=$('q').value.toLowerCase().trim(),status=$('status').value,y=chooseYear(),sort=$('sort').value;
+ return list.filter(x=>(x.cn+' '+x.en+' '+x.imdb).toLowerCase().includes(q)&&(status==='全部状态'||st(x.id)===status||status==='有新集'&&newCount(x)>0)&&(y==='全部年份'||String(x.year)===y)).sort((a,b)=>sort==='recent'?(rec(b.id).updated||0)-(rec(a.id).updated||0):sort==='year'?(a.year||9999)-(b.year||9999):(b[sort]||0)-(a[sort]||0))
+}
+function stats(){
+ const n=list.length,d=list.filter(x=>st(x.id)==='已看完').length,part=n?100*d/n:0;
+ $('stats').innerHTML=[['全部收藏','全部状态'],['想看','想看'],['正在追剧','在看'],['已看完','已看完']].map(([title,v],i)=>`<button class="metric" data-filter="${v}" aria-pressed="${$('status').value===v}"><b>${i?list.filter(x=>st(x.id)===v).length:n}</b><small>${title}</small></button>`).join('');
+ $('countProgress').textContent=part.toFixed(1)+'% · '+d+'/'+n+' 部';$('progress').style.width=part+'%';
+ let w=0,en=0,t=0,est=0,unknown=0;
+ for(const x of list){let m=seen(x,rec(x.id));w+=m;if(x.english)en+=m;t+=x.total;est+=x.estimated;if(!x.total)unknown++}
+ const pct=t?100*w/t:0;
+ $('timeStats').innerHTML=[['累计观影时长',hrs(w),'h'],['累计英语剧片长',hrs(en),'h'],['收藏总片长',hrs(t),'h'],['片长完成率',pct.toFixed(2),'%']].map(([name,num,u])=>`<div class="metric"><b>${num}<em>${u}</em></b><small>${name}</small></div>`).join('');
+ $('timeProgress').style.width=pct+'%';$('exact').textContent='累计 '+duration(w)+'，其中英语剧 '+duration(en)+'。收藏总片长 '+duration(t)+'。';
+ $('quality').textContent='全库共 '+sum(list.map(x=>x.minutes.length)).toLocaleString()+' 集，'+est+' 集缺少原始片长，'+unknown+' 部尚无可计时资料。'
+}
+function summary(x){
+ const r=rec(x.id),n=watched(x,r),next=x.meta.next;
+ return `<p>已看 ${n} / ${x.minutes.length} 集 · ${duration(seen(x,r))}<br>全剧 ${hrs(x.total)} 小时${x.estimated?' · 含估算':''}</p>`+
+ (next?`<p>下集 ${esc(episode(next[1],next[2]))} · ${esc(asDate(next[0]))}</p>`:'')+
+ (x.meta.maze?`<p><a target="_blank" rel="noopener" href="https://www.tvmaze.com/shows/${Number(x.meta.maze)}">TVmaze ↗</a> · ${esc(asDate(x.meta.checked*1000))}</p>`:'')
+}
+function tile(x){
+ const r=rec(x.id),id=x.id,n=watched(x,r),im=x.imdb;
+ return `<article class="tile" id="t${id}" data-id="${id}">
+ <div class="poster" data-poster="${im}"><span>${esc(x.en||x.cn)}</span>${newCount(x)?'<b class="badge">新增 '+newCount(x)+' 集</b>':''}</div>
+ <div class="spread rating"><span>${esc(x.year||'年份未填')}</span><b>${im?`<a href="https://www.imdb.com/title/${im}/" target="_blank" rel="noopener">★ ${esc(x.rating??'暂无')} IMDb ↗</a>`:'暂无 IMDb'}</b></div>
+ <div><h3>${esc(x.cn)}</h3><div class="en" title="${esc(x.en)}">${esc(x.en)||'&nbsp;'}</div></div>
+ <div class="meta">${x.votes?Number(x.votes).toLocaleString()+' 人评分':'暂无评分人数'} · ${x.minutes.length||'—'} 集</div>
+ <select data-k="status" aria-label="${esc(x.cn)}观看状态">${statuses.map(s=>`<option ${s===st(id)?'selected':''}>${s}</option>`).join('')}</select>
+ <details><summary>追剧进度与个人评价</summary>
+ <div data-summary>${summary(x)}</div>
+ <label>已看集数（累计）<input data-k="watched" type="number" min="0" max="${x.minutes.length}" value="${n}"></label>
+ <label>看到哪一集<input data-k="progress" placeholder="例如 S02E05" value="${esc(r.progress)}"></label>
+ <label>个人评分 / 10<input data-k="score" type="number" min="0" max="10" step="0.5" value="${esc(r.score)}"></label>
+ <label>观后感<textarea rows="3" data-k="notes" placeholder="喜欢的台词、想法…">${esc(r.notes)}</textarea></label>
+ ${x.note?`<p>${esc(x.note)}</p>`:''}</details></article>`
+}
+function render(){
+ dirty=false;stats();const a=filtered(),opened=new Set([...$('grid').querySelectorAll('details[open]')].map(el=>el.parentElement.id));
+ $('count').textContent='显示 '+a.length+' 部剧集';
+ $('grid').innerHTML=a.length?a.map(tile).join(''):'<p class="hint">当前筛选暂无剧集</p>';
+ for(const id of opened){const el=$(id);if(el)el.querySelector('details').open=true}
+ observe()
+}
+const posters=new Map(),queuePics=[];let activePic=false;
+function showPic(el,url){
+ if(!el.isConnected||!/^https:\/\/([\w-]+\.)*tvmaze\.com\//.test(url||''))return;
+ const img=document.createElement('img');img.alt='';img.decoding='async';img.onerror=()=>img.remove();img.src=url;el.prepend(img)
+}
+async function loadPics(){
+ if(activePic)return;activePic=true;
+ while(queuePics.length){
+   let el=queuePics.shift(),id=el.dataset.poster;if(!el.isConnected)continue;
+   if(posters.has(id)){showPic(el,posters.get(id));continue}
+   try{const res=await fetch('https://api.tvmaze.com/lookup/shows?imdb='+id,{signal:AbortSignal.timeout(8500)});
+     if(res.ok){const data=await res.json(),url=data.image?.medium||data.image?.original;if(url){posters.set(id,url);showPic(el,url)}}
+   }catch{}
+   await new Promise(resolve=>setTimeout(resolve,650))
+ }
+ activePic=false
+}
+const observer=new IntersectionObserver(entries=>{for(let e of entries)if(e.isIntersecting){
+ const el=e.target;observer.unobserve(el);const id=el.dataset.poster;if(!id)continue;
+ const u=meta[id]?.poster||posters.get(id);if(u)showPic(el,u);else queuePics.push(el)
+}loadPics()},{rootMargin:'360px'});
+function observe(){observer.disconnect();queuePics.length=0;document.querySelectorAll('.poster').forEach(el=>observer.observe(el))}
+function apply(t){
+ const k=t.dataset.k;if(!k)return;
+ if(t.type==='number'&&!t.checkValidity()){t.reportValidity();return}
+ const el=t.closest('article'),id=el.dataset.id,x=byId.get(id),patch=patchFor(x,rec(id),k,t.value);
+ records[id]={...rec(id),...patch};queue({records:{[id]:patch}});stats();
+ el.querySelector('[data-summary]').innerHTML=summary(x);
+ for(const name of ['watched','progress','status'])if(name in patch)el.querySelector('[data-k="'+name+'"]').value=patch[name];
+ if(!newCount(x))el.querySelector('.badge')?.remove();
+ if(k==='status'&&$('status').value!=='全部状态'||$('sort').value==='recent'&&k==='status')render()
+}
+$('grid').addEventListener('change',e=>{if(e.target.dataset.k!=='notes')apply(e.target)});
+$('grid').addEventListener('input',e=>{if(e.target.dataset.k==='notes')apply(e.target)});
+$('grid').addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!$('grid').contains(document.activeElement))render()},100));
+for(const id of ['q','status','year','sort'])$(id).addEventListener(id==='q'?'input':'change',render);
+function reset(filter='全部状态',q=''){$('status').value=filter;$('q').value=q;$('year').value='全部年份';render()}
+$('stats').onclick=e=>{const b=e.target.closest('[data-filter]');if(b)reset(b.dataset.filter)};
+$('random').onclick=()=>{
+ const a=filtered().filter(x=>['未看','想看','想重温'].includes(st(x.id)));if(!a.length)return notice('当前筛选没有待看剧集');
+ const x=a[Math.floor(Math.random()*a.length)];$('q').value=x.cn;render();$('t'+x.id)?.scrollIntoView({behavior:'smooth'})
+};
+for(let [b,d] of [['add','dlg'],['method','methodDlg'],['cloud','manage']])$(b).onclick=()=>$(d).showModal();
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('newform').onsubmit=e=>{
+ e.preventDefault();const f=new FormData(e.target),id='custom'+crypto.randomUUID(),cn=f.get('cn').trim(),raw=f.get('imdb').trim(),im=raw.match(/^(?:https?:\/\/(?:www\.|m\.)?imdb\.com\/title\/)?(tt\d{7,12})(?:[/?#].*)?$/i)?.[1]?.toLowerCase();
+ if(!cn||raw&&!im)return alert('请核对剧名和 IMDb 编号');
+ if(im&&list.some(x=>x.imdb===im))return alert('这部剧已经在收藏里了');
+ const n=Number(f.get('episodes')),d=Number(f.get('minutes'));
+ if(d&&!n)return alert('请先填写集数');
+ const x={id,cn,en:f.get('en').trim(),year:Number(f.get('year'))||null,imdb:im||'',minutes:Array(n).fill(d),episodeKeys:Array.from({length:n},(_,i)=>[1,i+1]),estimated:n};
+ if(f.has('english'))x.english=true;
+ extras[id]=x;records[id]={updated:Date.now()};queue({extras:{[id]:x},records:{[id]:records[id]}});build();reset();e.target.reset();$('dlg').close();$('t'+id)?.scrollIntoView({block:'center'})
+};
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.download='watchlist-backup.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({cloudVersion:3,records,extra:Object.values(extras)},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+};
+function cleanBackup(s){
+ if(!s||!s.records||Array.isArray(s.records)||typeof s.records!=='object'||!Array.isArray(s.extra))throw Error();
+ const r=blank(),allowed=new Map(base.map(x=>[String(x.id),enrich(x,meta)]));
+ for(const x of s.extra){
+   if(typeof x.id!=='string'||!/^custom[A-Za-z0-9_-]{1,80}$/.test(x.id)||typeof x.cn!=='string'||allowed.has(x.id))throw Error();
+   const n=Array.isArray(x.minutes)?x.minutes.length:0;if(n>5000)throw Error();
+   const a={id:x.id,cn:x.cn,en:String(x.en||''),year:Number(x.year)||null,minutes:(x.minutes||[]).map(v=>Math.min(600,Math.max(0,+v||0))),episodeKeys:Array.from({length:n},(_,i)=>[1,i+1]),estimated:n,imdb:String(x.imdb||'').match(/^tt\d{7,12}$/)?.[0]||''};
+   if(x.english===true)a.english=true;r.extras[x.id]=a;allowed.set(x.id,enrich(a,meta))
+ }
+ for(const [id,v] of Object.entries(s.records)){
+   if(!allowed.has(id)||!v||typeof v!=='object'||v.status&&!statuses.includes(v.status))throw Error();
+   const p={status:v.status||'未看',progress:String(v.progress??''),score:String(v.score??''),notes:String(v.notes??''),updated:Number(v.updated)||0};
+   p.watched=finished(p.status)&&!s.cloudVersion?(base.find(x=>String(x.id)===id)||allowed.get(id)).minutes.length:watched(allowed.get(id),v);
+   if(id==='322')p.elleCorrected=true;
+   r.records[id]=p
+ }
+ return r
+}
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!online||busy||changed(pending))return alert('请在同步完成后再恢复备份');
+ let r;try{r=cleanBackup(JSON.parse(await f.text()))}catch{return alert('无法读取备份，请选择原版或云端版导出的 JSON 文件')}
+ if(confirm('将用备份里的 '+Object.keys(r.records).length+' 条记录和 '+Object.keys(r.extras).length+' 部新增剧集覆盖当前云端记录，所有设备将同步。确认恢复？')){await sync(r);reset()}
+};
+$('join').onsubmit=e=>{e.preventDefault();code=$('pass').value.trim().toLowerCase();if(!/^[a-f0-9]{48}$/.test(code)){$('gateInfo').textContent='请粘贴完整的 48 位同步码。';code='';return}sync()};
+$('syncNow').onclick=async()=>{await sync();$('syncInfo').textContent=$('state').textContent+' · 最近同步 '+asDate(lastSync)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('copy').textContent='已复制';setTimeout(()=>$('copy').textContent='复制同步码',2400)}catch{prompt('请手动复制同步码',code)}};
+$('logout').onclick=()=>{
+ if(busy||changed(pending))return alert('还有记录未同步，请稍后重试。');
+ if(confirm('请先妥善保存同步码。断开后，需要再次输入才能连接。')){for(const k of ['key','base','data','pending'])localStorage.removeItem(ns+k);location.reload()}
+};
+window.addEventListener('online',()=>sync());
+window.addEventListener('storage',e=>{if(e.key===ns+'key'&&e.newValue===null)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||changed(pending))sync()});
+setInterval(()=>{if(!document.hidden&&base.length&&!busy)sync()},20000);
+(async()=>{
+ if(!code)return;
+ try{
+   if(source&&read('base',null)){
+     base=await decode(read('base',''));({rev,mrev,meta,rated,air}=source);
+     ({records,extras}=merge(source,pending));build();showApp();render()
+   }
+ }catch{base=[];rev=mrev=-1}
+ source=null;await sync()
+})();
+</script></body></html>
