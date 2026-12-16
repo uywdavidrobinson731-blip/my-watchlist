@@ -155,6 +155,10 @@ footer{border-top:1px solid var(--stroke);margin-top:30px;padding-top:22px;flex-
 <p class="hint">填写 IMDb 编号后，将随每日任务更新。如果想马上记进度，可以先填下方信息。</p>
 <div class="two"><label>集数<input name="episodes" type="number" min="1" max="5000"></label><label>每集分钟数<input name="minutes" type="number" min="1" max="600"></label></div>
 <label><input type="checkbox" name="english"> 英语剧</label>
+<details><summary>单独收藏已有系列的最后一季</summary>
+<p class="hint">上方填写原系列的 IMDb 编号，集数和时长留空。将沿用这一季的原始片长和已看进度。</p>
+<div class="two"><label>季号<input type="number" min="1" max="998" name="season"></label><label>TVmaze 编号<input name="maze" type="number" min="1" max="9999999"></label></div>
+<label>其他译名<input name="aliases" maxlength="160"></label></details>
 <button class="primary" type="submit">添加到收藏</button></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -213,6 +217,27 @@ function merge(a,b){
  for(let [id,p] of Object.entries(b.records||{}))records[id]={...records[id],...p};
  return {records,extras}
 }
+function catalogue(seed,added,metadata){
+ const rows=seed.map(x=>enrich(x,metadata)),originals=new Map(rows.map(x=>[x.id,x]));
+ for(const x of Object.values(added)){
+   if(!x.seasonOf){rows.push(enrich(x,metadata));continue}
+   const series=originals.get(x.seasonOf), season=x.season;
+   if(!series||!Number.isInteger(season)||season<1)throw Error('Unknown season');
+   const take=series.episodeKeys.map(k=>k[0]===season);
+   if(!take.some(Boolean))throw Error('Missing season');
+   const minutes=series.minutes.filter((_,i)=>take[i]);
+   const episodeKeys=series.episodeKeys.filter((_,i)=>take[i]);
+   const separate={...x,episodeKeys,minutes,total:sum(minutes),estimated:0,imdb:series.imdb,english:series.english,
+     rating:series.rating,votes:series.votes,note:'第 '+season+' 季单独记录。IMDb 显示系列总评分。',
+     meta:{poster:x.poster,maze:x.maze,checked:series.meta.checked}};
+   series.minutes=series.minutes.filter((_,i)=>!take[i]);
+   series.episodeKeys=series.episodeKeys.filter((_,i)=>!take[i]);
+   series.total=sum(series.minutes);
+   series.note=(series.note||'')+' · 第 '+season+' 季已单独列出';
+   rows.push(separate)
+ }
+ return rows
+}
 const root='https://bpdsthpvossyrvhkogib.supabase.co',pub='sb_publishable_W2FZVSMRikC3eDxO8GlVqQ_ABVjB-Y7',ns='watchcloud.v3.';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=(key,def)=>{try{return JSON.parse(localStorage.getItem(ns+key))??def}catch{return def}};
@@ -249,7 +274,7 @@ async function api(params){
  if(!res.ok){let obj=await res.json().catch(()=>({}));throw Error(obj.code==='42501'?'denied':obj.message?.includes('Conflict')?'conflict':'服务暂不可用 '+res.status)}
  return res.json()
 }
-function build(){list=[...base,...Object.values(extras)].map(x=>enrich(x,meta));byId=new Map(list.map(x=>[String(x.id),x]));years()}
+function build(){list=catalogue(base,extras,meta);byId=new Map(list.map(x=>[String(x.id),x]));years()}
 function showApp(){$('gate').hidden=true;$('app').hidden=false;$('cloud').hidden=false}
 function spinner(v){$('enter').disabled=v;$('enter').textContent=v?'正在连接…':'打开我的剧单'}
 function journal(){save('pending',merge(sending,pending))}
@@ -295,8 +320,8 @@ function years(){
  if(ys.some(v=>String(v)===y))$('year').value=y
 }
 function filtered(){
- const q=$('q').value.toLowerCase().trim(),status=$('status').value,y=chooseYear(),sort=$('sort').value;
- return list.filter(x=>(x.cn+' '+x.en+' '+x.imdb).toLowerCase().includes(q)&&(status==='全部状态'||st(x.id)===status||status==='有新集'&&newCount(x)>0)&&(y==='全部年份'||String(x.year)===y)).sort((a,b)=>sort==='recent'?(rec(b.id).updated||0)-(rec(a.id).updated||0):sort==='year'?(a.year||9999)-(b.year||9999):(b[sort]||0)-(a[sort]||0))
+ const term=v=>v.toLowerCase().replace(/[\s·：:–.，,-]/g,''),q=term($('q').value),status=$('status').value,y=chooseYear(),sort=$('sort').value;
+ return list.filter(x=>term([x.cn,x.en,x.imdb,x.aliases||''].join(' ')).includes(q)&&(status==='全部状态'||st(x.id)===status||status==='有新集'&&newCount(x)>0)&&(y==='全部年份'||String(x.year)===y)).sort((a,b)=>sort==='recent'?(rec(b.id).updated||0)-(rec(a.id).updated||0):sort==='year'?(a.year||9999)-(b.year||9999):(b[sort]||0)-(a[sort]||0))
 }
 function stats(){
  const n=list.length,d=list.filter(x=>st(x.id)==='已看完').length,part=n?100*d/n:0;
@@ -318,8 +343,8 @@ function summary(x){
 function tile(x){
  const r=rec(x.id),id=x.id,n=watched(x,r),im=x.imdb;
  return `<article class="tile" id="t${id}" data-id="${id}">
- <div class="poster" data-poster="${im}"><span>${esc(x.en||x.cn)}</span>${newCount(x)?'<b class="badge">新增 '+newCount(x)+' 集</b>':''}</div>
- <div class="spread rating"><span>${esc(x.year||'年份未填')}</span><b>${im?`<a href="https://www.imdb.com/title/${im}/" target="_blank" rel="noopener">★ ${esc(x.rating??'暂无')} IMDb ↗</a>`:'暂无 IMDb'}</b></div>
+ <div class="poster" data-poster="${x.seasonOf&&x.maze?'maze-'+Number(x.maze):im}"><span>${esc(x.en||x.cn)}</span>${newCount(x)?'<b class="badge">新增 '+newCount(x)+' 集</b>':''}</div>
+ <div class="spread rating"><span>${esc(x.year||'年份未填')}</span><b>${im?`<a href="https://www.imdb.com/title/${im}/${x.seasonOf?'episodes/?season='+x.season:''}" target="_blank" rel="noopener">★ ${esc(x.rating??'暂无')} ${x.seasonOf?'系列 ':''}IMDb ↗</a>`:'暂无 IMDb'}</b></div>
  <div><h3>${esc(x.cn)}</h3><div class="en" title="${esc(x.en)}">${esc(x.en)||'&nbsp;'}</div></div>
  <div class="meta">${x.votes?Number(x.votes).toLocaleString()+' 人评分':'暂无评分人数'} · ${x.minutes.length||'—'} 集</div>
  <select data-k="status" aria-label="${esc(x.cn)}观看状态">${statuses.map(s=>`<option ${s===st(id)?'selected':''}>${s}</option>`).join('')}</select>
@@ -348,7 +373,7 @@ async function loadPics(){
  while(queuePics.length){
    let el=queuePics.shift(),id=el.dataset.poster;if(!el.isConnected)continue;
    if(posters.has(id)){showPic(el,posters.get(id));continue}
-   try{const res=await fetch('https://api.tvmaze.com/lookup/shows?imdb='+id,{signal:AbortSignal.timeout(8500)});
+   try{const res=await fetch(id.startsWith('maze-')?'https://api.tvmaze.com/shows/'+id.slice(5):'https://api.tvmaze.com/lookup/shows?imdb='+id,{signal:AbortSignal.timeout(8500)});
      if(res.ok){const data=await res.json(),url=data.image?.medium||data.image?.original;if(url){posters.set(id,url);showPic(el,url)}}
    }catch{}
    await new Promise(resolve=>setTimeout(resolve,650))
@@ -357,7 +382,7 @@ async function loadPics(){
 }
 const observer=new IntersectionObserver(entries=>{for(let e of entries)if(e.isIntersecting){
  const el=e.target;observer.unobserve(el);const id=el.dataset.poster;if(!id)continue;
- const u=meta[id]?.poster||posters.get(id);if(u)showPic(el,u);else queuePics.push(el)
+ const u=byId.get(el.closest('article').dataset.id)?.meta?.poster||meta[id]?.poster||posters.get(id);if(u)showPic(el,u);else queuePics.push(el)
 }loadPics()},{rootMargin:'360px'});
 function observe(){observer.disconnect();queuePics.length=0;document.querySelectorAll('.poster').forEach(el=>observer.observe(el))}
 function apply(t){
@@ -385,6 +410,30 @@ document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog')
 $('newform').onsubmit=e=>{
  e.preventDefault();const f=new FormData(e.target),id='custom'+crypto.randomUUID(),cn=f.get('cn').trim(),raw=f.get('imdb').trim(),im=raw.match(/^(?:https?:\/\/(?:www\.|m\.)?imdb\.com\/title\/)?(tt\d{7,12})(?:[/?#].*)?$/i)?.[1]?.toLowerCase();
  if(!cn||raw&&!im)return alert('请核对剧名和 IMDb 编号');
+ const season=Number(f.get('season'));
+ if(season){
+   const series=list.find(x=>!x.seasonOf&&x.imdb&&x.imdb===im);
+   if(!series||!Number.isInteger(series.id))return alert('请输入收藏中原系列的 IMDb 编号。');
+   const keys=series.episodeKeys,cut=keys.findIndex(k=>k[0]===season);
+   if(cut<=0||!keys.slice(cut).every(k=>k[0]===season))return alert('请填写原系列尚未分开的最后一季。');
+   if(busy||!online||changed(pending))return alert('请等待云端同步完成再添加。');
+   const title=f.get('en').trim(),maze=Number(f.get('maze')),aliases=f.get('aliases').trim();
+   const seasonId='customSeason'+series.id+'S'+String(season).padStart(2,'0');
+   if(extras[seasonId])return alert('这一季已经单独收藏。');
+   const x={id:seasonId,seasonOf:series.id,season,cn,en:title,aliases,year:Number(f.get('year'))||null,english:series.english,maze:maze||null};
+   const r=rec(series.id),count=watched(series,r),part=Math.max(0,count-cut),size=keys.length-cut;
+   const status=part===size?(r.status==='想重温'?'想重温':'已看完'):part?'在看':'未看';
+   const record={status,watched:part,updated:Date.now()};
+   const changes={[seasonId]:record};
+   if(count>cut)changes[series.id]={watched:cut};
+   if(parseProgress(series,r.progress)>cut){
+     record.progress=r.progress;changes[series.id]={...changes[series.id],progress:episode(...keys[cut-1])}
+   }
+   extras[seasonId]=x;
+   for(const [key,patch] of Object.entries(changes))records[key]={...rec(key),...patch};
+   queue({extras:{[seasonId]:x},records:changes});build();reset('全部状态',cn);e.target.reset();$('dlg').close();
+   return
+ }
  if(im&&list.some(x=>x.imdb===im))return alert('这部剧已经在收藏里了');
  const n=Number(f.get('episodes')),d=Number(f.get('minutes'));
  if(d&&!n)return alert('请先填写集数');
@@ -403,7 +452,14 @@ function cleanBackup(s){
    if(typeof x.id!=='string'||!/^custom[A-Za-z0-9_-]{1,80}$/.test(x.id)||typeof x.cn!=='string'||allowed.has(x.id))throw Error();
    const n=Array.isArray(x.minutes)?x.minutes.length:0;if(n>5000)throw Error();
    const a={id:x.id,cn:x.cn,en:String(x.en||''),year:Number(x.year)||null,minutes:(x.minutes||[]).map(v=>Math.min(600,Math.max(0,+v||0))),episodeKeys:Array.from({length:n},(_,i)=>[1,i+1]),estimated:n,imdb:String(x.imdb||'').match(/^tt\d{7,12}$/)?.[0]||''};
+   if(x.seasonOf){
+     if(!Number.isInteger(x.seasonOf)||!Number.isInteger(x.season)||!base.some(v=>v.id===x.seasonOf))throw Error();
+     Object.assign(a,{seasonOf:x.seasonOf,season:x.season,poster:String(x.poster||''),aliases:String(x.aliases||''),maze:Number(x.maze)||null,imdb:''})
+   }
    if(x.english===true)a.english=true;r.extras[x.id]=a;allowed.set(x.id,enrich(a,meta))
+ }
+ if(Object.values(r.extras).some(x=>x.seasonOf)){
+   for(const a of catalogue(base,r.extras,meta))allowed.set(String(a.id),a);
  }
  for(const [id,v] of Object.entries(s.records)){
    if(!allowed.has(id)||!v||typeof v!=='object'||v.status&&!statuses.includes(v.status))throw Error();
