@@ -1,0 +1,143 @@
+name: Daily catalogue
+on:
+  schedule:
+    - cron: '37 21 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/catalog.yml']
+permissions: {}
+concurrency: watchlist-catalog
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Refresh IMDb ratings and TVmaze episodes
+        env:
+          WATCH_JOB: ${{ secrets.WATCH_JOB }}
+        shell: python
+        run: |
+          """Daily private catalogue refresh. Only IMDb IDs and catalogue metadata enter this job."""
+          import datetime as dt
+          import gzip
+          import http.client
+          import json
+          import os
+          import re
+          import time
+          import urllib.request as net
+          import urllib.error
+          import urllib.parse
+
+          ROOT = 'https://bpdsthpvossyrvhkogib.supabase.co'
+          API_KEY = 'sb_publishable_W2FZVSMRikC3eDxO8GlVqQ_ABVjB-Y7'
+          HEAD = {'User-Agent':'MyWatchlist/3.0 (personal catalogue)'}
+          def rpc(batch=None, done=''):
+              body = json.dumps(dict(job_code=os.environ['WATCH_JOB'],batch=batch or {},done=done)).encode()
+              req = net.Request(ROOT+'/rest/v1/rpc/watch_catalog',data=body,headers={**HEAD,'Content-Type':'application/json','apikey':API_KEY})
+              for attempt in range(4):
+                  try:
+                      with net.urlopen(req,timeout=50) as res:
+                          return json.load(res)
+                  except (OSError,http.client.HTTPException):
+                      if attempt==3: raise RuntimeError('Catalog sync failed') from None
+                      time.sleep(3*2**attempt)
+
+          def ratings(ids):
+              out={}
+              for attempt in range(3):
+                  try:
+                      with net.urlopen(net.Request('https://datasets.imdbws.com/title.ratings.tsv.gz',headers=HEAD),timeout=90) as res, gzip.GzipFile(fileobj=res) as stream:
+                          if stream.readline().strip().split(b'\t')!=[b'tconst',b'averageRating',b'numVotes']:
+                              raise ValueError('Unexpected IMDb data format')
+                          for line in stream:
+                              code,score,votes=line.rstrip().split(b'\t')
+                              key=code.decode('ascii')
+                              if key in ids and 0<float(score)<=10 and int(votes)>0:
+                                  out[key]={'rating':float(score),'votes':int(votes)}
+                      if len(out)<min(250,len(ids)*0.7):
+                          raise ValueError('Incomplete IMDb download')
+                      rpc(out,'ratings')
+                      print('IMDb ratings refreshed:',len(out),flush=True)
+                      return
+                  except (OSError,http.client.HTTPException,ValueError,EOFError):
+                      if attempt==2: raise RuntimeError('IMDb refresh incomplete') from None
+                      time.sleep(10*(attempt+1))
+
+          host='api.tvmaze.com'
+          conn=http.client.HTTPSConnection(host,timeout=15)
+          last=0
+          def tv(path):
+              global last
+              for attempt in range(3):
+                  time.sleep(max(0,last+0.58-time.monotonic()))
+                  last=time.monotonic()
+                  try:
+                      conn.request('GET',path,headers=HEAD)
+                      res=conn.getresponse()
+                      data=res.read()
+                      if res.status==404: return None
+                      if res.status in (301,302,307,308):
+                          match=re.fullmatch(r'/shows/(\d+)/?',urllib.parse.urlparse(res.getheader('Location','')).path)
+                          if match: return {'id':int(match[1])}
+                      if res.status==200: return json.loads(data)
+                      if res.status==429: time.sleep(12)
+                  except (OSError,ValueError,http.client.HTTPException):
+                      conn.close()
+                  time.sleep(1+attempt)
+              raise RuntimeError('TVmaze temporarily unavailable')
+
+          def episode_info(key,maze,now):
+              if not maze:
+                  ref=tv('/lookup/shows?imdb='+key)
+                  if not ref: return None
+                  maze=int(ref['id'])
+              show=tv('/shows/'+str(int(maze))+'?embed=episodes')
+              if not show or show.get('externals',{}).get('imdb')!=key: return None
+              eps=[]
+              future=[]
+              for e in show['_embedded']['episodes']:
+                  season,num=e.get('season'),e.get('number')
+                  if e.get('type','regular')!='regular' or not season or not num or not (e.get('airstamp') or e.get('airdate')): continue
+                  stamp=dt.datetime.fromisoformat((e.get('airstamp') or e['airdate']+'T23:59:59+00:00').replace('Z','+00:00'))
+                  if stamp<=now:
+                      eps.append([season,num,e.get('runtime') or 0])
+                  else:
+                      future.append([stamp.isoformat(),season,num])
+              out={'maze':int(maze),'status':show.get('status'),'checked':int(now.timestamp()),
+                   'next':min(future) if future else None,'poster':(show.get('image') or {}).get('medium'),
+                   'language':show.get('language'),'average':show.get('averageRuntime')}
+              if eps: out['episodes']=sorted(eps)
+              return out
+
+          def refresh(ids):
+              now=dt.datetime.now(dt.timezone.utc)
+              ok=miss=err=0
+              batch={}
+              for key in sorted(ids, key=lambda x:(ids[x][2]=='Ended',-int(x[2:]))):
+                  if not re.fullmatch('tt[0-9]{7,12}',key): continue
+                  maze,checked,state=ids[key]
+                  if state=='Ended' and checked and now.timestamp()-checked<13*86400: continue
+                  try:
+                      info=episode_info(key,maze,now)
+                      if info: batch[key]=info;ok+=1
+                      else: miss+=1
+                  except Exception:
+                      err+=1
+                      if err>=8 and ok==0: break
+                      continue
+                  if len(batch)>=24:
+                      rpc(batch)
+                      print('TVmaze series refreshed:',ok,flush=True)
+                      batch={}
+              conn.close()
+              if batch or ok: rpc(batch,'episodes')
+              print('TVmaze updated / unmatched / failed:',ok,miss,err,flush=True)
+              if err: raise RuntimeError('Some TVmaze requests failed. Last good data retained.')
+
+          if __name__=='__main__':
+              ids=rpc()
+              if len(ids)<322: raise RuntimeError('Incomplete catalog')
+              try: ratings(ids)
+              finally: refresh(ids)
