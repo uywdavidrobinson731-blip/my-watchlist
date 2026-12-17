@@ -30,6 +30,9 @@ svg:not(.wordmark svg){width:17px;height:17px;stroke:currentColor;stroke-linecap
 #cloud[data-pending]{color:var(--gold);background:#30281e;border-color:#59442c}
 #cloud i{width:6px;height:6px;border-radius:10px;background:currentColor}
 .title{margin:28px 0}
+.collection-note{display:flex;align-items:baseline;gap:10px;margin-top:10px;color:var(--sub);font-size:13px;line-height:1.6}
+.collection-note strong{flex:none;color:var(--gold);font-weight:550;letter-spacing:.05em}
+.collection-note span{padding-left:10px;border-left:1px solid #494744}
 h1{font-size:clamp(33px,4.1vw,52px);font-weight:660;letter-spacing:-.047em;line-height:1.18}
 .title p,.gatecard p{color:var(--sub);font-size:14px;letter-spacing:.04em;margin-top:6px}
 h2{font-size:16px;font-weight:600}
@@ -201,7 +204,8 @@ footer{border-top:1px solid var(--stroke);margin-top:30px;padding-top:22px;flex-
 </div></section>
 <div id="app" hidden>
 <section id="television">
-<div class="title"><div><h1>My Watchlist</h1><p>故事还在继续 · 我的私人追剧收藏</p></div><div class="actions">
+<div class="title"><div><h1>My Watchlist</h1><p>故事还在继续 · 我的私人追剧收藏</p>
+<aside class="collection-note" aria-label="收藏说明"><strong>收藏说明</strong><span>以英剧、美剧和英美电影为主。</span></aside></div><div class="actions">
 <button id="random"><svg viewBox="0 0 24 24"><path d="M3 6h2c7 0 7 12 14 12h2m-4-4 4 4-4 4M3 18h2c2 0 3-1 4-3m6-7c1-1 2-2 4-2h2m-4-4 4 4-4 4"/></svg>随机选剧</button>
 <button id="add" class="primary">＋ 新增剧集</button></div></div>
 <div class="overview">
@@ -221,7 +225,8 @@ footer{border-top:1px solid var(--stroke);margin-top:30px;padding-top:22px;flex-
 <footer><span id="fresh"></span><span>资料来自 <a href="https://developer.imdb.com/non-commercial-datasets/" target="_blank" rel="noopener">IMDb</a> 与 <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a></span></footer>
 </section>
 <section id="movies" aria-labelledby="filmTitle" hidden>
- <div class="title"><div><h1 id="filmTitle">My Movies</h1><p>我的电影收藏</p></div>
+ <div class="title"><div><h1 id="filmTitle">My Movies</h1><p>我的电影收藏</p>
+ <aside class="collection-note" aria-label="收藏说明"><strong>收藏说明</strong><span>以英剧、美剧和英美电影为主。</span></aside></div>
  <div class="actions"><button id="pickFilm"><svg viewBox="0 0 24 24"><path d="M3 6h2c7 0 7 12 14 12h2m-4-4 4 4-4 4M3 18h2c2 0 3-1 4-3m6-7c1-1 2-2 4-2h2m-4-4 4 4-4 4"/></svg>随机选片</button><button class="primary" id="newFilm">＋ 添加电影</button></div></div>
  <div id="firstFilm" class="first-film" hidden>
   <div class="ticket-art" aria-hidden="true">
