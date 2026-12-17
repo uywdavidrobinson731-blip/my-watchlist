@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#111316">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://static.tvmaze.com https://*.tvmaze.com data:; connect-src https://bpdsthpvossyrvhkogib.supabase.co https://api.tvmaze.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://static.tvmaze.com https://*.tvmaze.com https://images.metahub.space https://m.media-amazon.com https://images-na.ssl-images-amazon.com https://image.tmdb.org data:; connect-src https://bpdsthpvossyrvhkogib.supabase.co https://api.tvmaze.com https://www.wikidata.org https://v3-cinemeta.strem.io; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>My Watchlist</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23edd0a1'/%3E%3Cpath d='M12 8h16v25l-8-6-8 6z' fill='%23111316'/%3E%3C/svg%3E">
 <style>
@@ -112,10 +112,81 @@ footer{border-top:1px solid var(--stroke);margin-top:30px;padding-top:22px;flex-
  input,textarea{font-size:16px}dialog,.gatecard{padding:23px}.gatecard h1{font-size:34px}
 }
 @media(max-width:385px){#ended svg{display:none}.tools .find input[type=search]{font-size:14px;padding-right:4px}.metric small{font-size:10px}#timeStats{grid-template-columns:1fr 1fr}.wordmark{letter-spacing:0}.tile .rating{flex-wrap:wrap}}
+.switcher{display:flex;align-items:center;gap:3px;border:1px solid var(--stroke);border-radius:12px;padding:3px;background:#191b20;margin-right:auto;margin-left:18px}
+.switcher a{display:flex;align-items:center;gap:7px;line-height:1.4;font-size:14px;padding:7px 16px;border-radius:8px;color:var(--sub);white-space:nowrap}
+.switcher a:hover{color:var(--text)}.switcher a[aria-current="page"]{background:#38312a;color:var(--gold);font-weight:650}
+#movies .title{margin-bottom:24px}
+.first-film{display:flex;align-items:center;justify-content:center;gap:6%;padding:64px 6%;border-radius:20px;background:radial-gradient(ellipse at 14% 95%,#36312b,transparent 62%),linear-gradient(125deg,#25282b,#191c20);border:1px solid #37393c}
+.ticket-art{width:32%;max-width:300px;filter:drop-shadow(3px 16px 15px #0c0d1059)}
+#firstFilm .ticket-art svg{display:block;width:100%;height:auto;stroke:none;stroke-width:1;fill:none}
+.film-intro{flex:1;max-width:455px}
+.film-intro h2{font-size:clamp(21px,2vw,28px);letter-spacing:-.02em;font-weight:600}
+.look{display:flex;gap:8px;margin:18px 0 12px}
+.look input{flex:1;min-width:0;background:#15181c;padding:13px 14px}
+.look button{padding-inline:20px}
+.film-intro .text,#manualFilm,#backSearch{color:var(--gold)}
+#filmArchive{margin-right:14px}
+#filmTime .metric:first-child b{color:var(--gold)}
+#filmTime b{font-size:clamp(19px,2vw,26px)}
+#filmTimeBar{background:var(--mint)}
+#filmGrid .poster{cursor:pointer;border-radius:0;border:none;padding:17px;width:100%}
+#filmGrid .poster span{font-size:20px;line-height:1.28}
+#filmGrid .film-edit{align-self:flex-start;color:var(--gold);font-size:13px}
+#filmGrid .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#filmGrid .tile.picked{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+#filmGrid .tile .bar{margin:0 12px;height:3px}
+#filmGrid .tile .bar i{background:var(--mint)}
+#filmGrid .rating b{font-size:12px}
+#filmDlg{width:min(500px,94vw);overflow:auto;scrollbar-width:thin}
+#filmDialogTitle{padding-right:35px}
+#filmForm select{display:block;width:100%;padding:10px 7px;margin-top:5px;background:#15181c;color:var(--text)}
+#filmForm input:disabled{color:var(--sub)}
+#filmForm input[type=date]{min-height:43px}
+#filmForm label{min-width:0}
+#filmForm .film-save{margin-top:6px;justify-content:flex-end}
+#removeFilm{margin-right:auto}
+#filmError{color:#ffbaae;font-size:13px;margin:4px 0}
+#lookupState{padding:5px 0}
+#manualFilm{margin-top:16px}
+#backSearch{margin:0 0 12px}
+#matches{display:grid}
+.match{display:grid;grid-template-columns:46px minmax(0,1fr) auto;text-align:left;white-space:normal;justify-content:stretch;align-items:center;border:0;border-top:1px solid var(--stroke);border-radius:0;padding:10px 4px;gap:12px;background:none}
+.match:hover{background:#292d34}
+.match strong{display:block;overflow-wrap:anywhere;font-size:15px;font-weight:600}
+.match small{display:block;margin-top:4px;font-weight:400}
+.match em{color:var(--gold);font-style:normal;font-size:12px}
+.match .mini-cover,#filmPreview{position:relative;isolation:isolate;aspect-ratio:2/3;background:#393431;overflow:hidden;border-radius:6px;display:grid;place-items:center;font:italic 18px Georgia,serif;color:var(--gold)}
+#filmPreview img,.mini-cover img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+.film-fields{display:grid;grid-template-columns:98px minmax(0,1fr);gap:15px;align-items:start}
+@media(max-width:800px){
+ .switcher{margin-left:0}.switcher a{padding:6px 12px}
+ .tools.film-tools .find{grid-column:1/-1}
+ .first-film{padding:44px 4%}
+}
+@media(max-width:685px){
+ header{flex-wrap:wrap;gap:12px}.switcher{order:3;flex-basis:100%;margin:0}
+ .switcher a{flex:1;justify-content:center;padding:8px}
+ .first-film{flex-direction:column;gap:22px;padding:32px 16px}
+ .ticket-art{width:57%;max-width:220px}.film-intro{width:100%;flex:none;text-align:center}
+ .look button{padding-inline:12px}.look input{font-size:16px;padding:10px}
+ .film-fields{grid-template-columns:84px minmax(0,1fr);gap:12px}
+ #filmTime b{font-size:clamp(16px,4.3vw,22px)}
+ #filmDlg{padding:20px 17px}
+ #filmGrid .poster span{font-size:16px}
+ #filmGrid .rating b{font-size:11px}
+ #filmGrid .film-edit{font-size:12px}
+ #filmGrid .tile .bar{margin-inline:8px}
+ #filmArchive{margin-right:7px}
+}
+@media(max-width:385px){#filmTime{grid-template-columns:1fr 1fr}#movies .caption{flex-wrap:wrap}.look input{font-size:14px}}
 </style></head>
 <body>
 <main>
-<header><div class="wordmark"><svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor"><path d="M2 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v20l-8-5-8 5z"/></svg>THE PERSONAL TV COLLECTION</div>
+<header><div class="wordmark"><svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor"><path d="M2 3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v20l-8-5-8 5z"/></svg>MY SCREEN COLLECTION</div>
+<nav id="sections" class="switcher" aria-label="收藏分区" hidden>
+<a href="#" id="tvLink"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="14" rx="2.5"/><path d="M8 21h8"/></svg>电视剧</a>
+<a href="#movies" id="moviesLink"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4m10 0h4M3 16h4m10 0h4M7 12h10"/></svg>电影</a>
+</nav>
 <button id="cloud" hidden><i></i><span id="state">同步中</span><span aria-hidden="true">⌄</span></button></header>
 <section id="gate">
 <div class="gatecard">
@@ -124,11 +195,12 @@ footer{border-top:1px solid var(--stroke);margin-top:30px;padding-top:22px;flex-
 <form id="join">
 <label for="pass">私人同步码</label>
 <input id="pass" type="password" placeholder="粘贴同步码" autocomplete="off" required spellcheck="false">
-<button class="primary" id="enter">打开我的剧单</button>
+<button class="primary" id="enter">打开我的收藏</button>
 </form>
 <p class="hint" id="gateInfo" role="status">在已连接的设备上，点右上角「已同步」复制同步码。</p>
 </div></section>
 <div id="app" hidden>
+<section id="television">
 <div class="title"><div><h1>My Watchlist</h1><p>故事还在继续 · 我的私人追剧收藏</p></div><div class="actions">
 <button id="random"><svg viewBox="0 0 24 24"><path d="M3 6h2c7 0 7 12 14 12h2m-4-4 4 4-4 4M3 18h2c2 0 3-1 4-3m6-7c1-1 2-2 4-2h2m-4-4 4 4-4 4"/></svg>随机选剧</button>
 <button id="add" class="primary">＋ 新增剧集</button></div></div>
@@ -147,11 +219,79 @@ footer{border-top:1px solid var(--stroke);margin-top:30px;padding-top:22px;flex-
 <div class="spread caption"><div id="count" aria-live="polite"></div><div><button id="export" class="text">备份记录</button> <span> / </span> <button id="import" class="text">恢复备份</button><input type="file" id="file" accept=".json,application/json" hidden></div></div>
 <div class="grid" id="grid"></div>
 <footer><span id="fresh"></span><span>资料来自 <a href="https://developer.imdb.com/non-commercial-datasets/" target="_blank" rel="noopener">IMDb</a> 与 <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a></span></footer>
+</section>
+<section id="movies" aria-labelledby="filmTitle" hidden>
+ <div class="title"><div><h1 id="filmTitle">My Movies</h1><p>我的电影收藏</p></div>
+ <div class="actions"><button id="pickFilm"><svg viewBox="0 0 24 24"><path d="M3 6h2c7 0 7 12 14 12h2m-4-4 4 4-4 4M3 18h2c2 0 3-1 4-3m6-7c1-1 2-2 4-2h2m-4-4 4 4-4 4"/></svg>随机选片</button><button class="primary" id="newFilm">＋ 添加电影</button></div></div>
+ <div id="firstFilm" class="first-film" hidden>
+  <div class="ticket-art" aria-hidden="true">
+   <svg viewBox="0 0 300 196" fill="none">
+    <defs><linearGradient id="paper" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#ffe2b5"/><stop offset="1" stop-color="#ca935c"/></linearGradient></defs>
+    <g transform="translate(57 16) rotate(14 103 52)">
+    <path d="M6 0H202Q208 0 208 6V40a12 12 0 0 0 0 24v34q0 6-6 6H6q-6 0-6-6V64a12 12 0 0 0 0-24V6q0-6 6-6" fill="#79a499"/>
+    <rect x="12" y="10" width="184" height="84" rx="5" stroke="#284844"/><path d="M158 0v104" stroke="#284844" stroke-width="1.7" stroke-dasharray="4 4"/>
+    <path d="M32 25h95m-95 8h72" stroke="#335b55" stroke-width="3"/>
+    </g>
+    <g transform="translate(23 61) rotate(-10 111 55)">
+    <path d="M7 0H215q7 0 7 7v35a13 13 0 0 0 0 26v35q0 7-7 7H7q-7 0-7-7V68a13 13 0 0 0 0-26V7q0-7 7-7" fill="url(#paper)" stroke="#f4c998"/>
+    <path d="M166 0v110" stroke="#644125" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <g fill="#51351d"><path d="m84 14 2 6 6 .2-5 3.8 1.8 6L84 26.5 79 30l2-6-5-3.8 6-.2z"/>
+    <text x="86" y="63" text-anchor="middle" style="font:900 30px Georgia,serif;letter-spacing:1px">CINEMA</text>
+    <text x="86" y="86" text-anchor="middle" style="font:bold 10px monospace;letter-spacing:3px">ADMIT ONE</text></g>
+    <path d="M25 22h40m38 0h40M25 94h118" stroke="#865729"/>
+    <g stroke="#533921"><path stroke-width="2" d="M182 15h24m-24 5h24m-24 10h24m-24 12h24m-24 6h24m-24 10h24m-24 5h24m-24 15h24m-24 11h24m-24 5h24"/><path stroke-width="4" d="M182 25h24m-24 11h24m-24 17h24m-24 17h24m-24 13h24"/></g>
+    </g>
+   </svg>
+  </div>
+  <div class="film-intro"><h2>先选一部想看的电影</h2>
+   <form id="firstSearch" class="look"><input aria-label="搜索第一部电影" type="search" maxlength="250" placeholder="中英文片名或 IMDb 链接" required><button class="primary">搜电影</button></form>
+   <button class="text" id="manualFirst">手动录入</button>
+  </div>
+ </div>
+ <div id="filmLibrary" hidden>
+  <div class="overview">
+   <section class="panel"><div class="spread"><h2>观影进度</h2><small id="filmRate"></small></div><div class="metrics" id="filmStats"></div><div class="bar"><i id="filmBar"></i></div></section>
+   <section class="panel"><div class="spread"><h2>电影时长</h2><button class="text" id="filmHelp">统计说明 ⓘ</button></div><div class="metrics" id="filmTime"></div><div class="bar"><i id="filmTimeBar"></i></div></section>
+  </div>
+  <div class="tools film-tools">
+   <label class="find"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="filmQuery" type="search" placeholder="搜索收藏中的片名、导演" aria-label="搜索电影收藏"></label>
+   <select id="filmFilter" aria-label="电影观看状态"><option>全部状态</option><option>想看</option><option>在看</option><option>已看完</option><option>想重温</option><option>弃看</option><option>未看</option></select>
+   <select id="filmYear" aria-label="上映年份"><option>全部年份</option></select>
+   <select id="filmSort" aria-label="电影排序"><option value="recent">最近更新</option><option value="year">上映年份</option><option value="rating">IMDb评分</option><option value="score">我的评分</option><option value="runtime">片长从短到长</option><option value="viewed">观看日期</option></select>
+  </div>
+ </div>
+ <div class="spread caption"><div id="filmCount" aria-live="polite"></div><div><button id="filmArchive" class="text" hidden>已移除</button> <button id="filmBackup" class="text" title="包含电视剧和电影">备份记录</button><span> / </span><button id="filmRestore" class="text">恢复备份</button></div></div>
+ <div class="grid" id="filmGrid"></div>
+ <footer><span id="filmFresh"></span><span>影片资料来自 <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> · <a href="https://www.stremio.com/" target="_blank" rel="noopener">Cinemeta</a> · <a href="https://developer.imdb.com/non-commercial-datasets/" target="_blank" rel="noopener">IMDb</a></span></footer>
+</section>
 </div></main>
+<dialog id="filmDlg" aria-labelledby="filmDialogTitle">
+ <button type="button" aria-label="关闭" class="close">×</button>
+ <h2 id="filmDialogTitle">添加电影</h2>
+ <div id="finder">
+  <form id="filmSearch" class="look"><input id="lookup" aria-label="查找电影" type="search" maxlength="250" required placeholder="输入片名或 IMDb 链接"><button class="primary">搜索</button></form>
+  <div id="lookupState" class="hint" role="status">按片名和年份选中影片，确认后再加入收藏。</div>
+  <div id="matches"></div>
+  <button type="button" id="manualFilm" class="text">手动录入电影 ↗</button>
+ </div>
+ <form id="filmForm" hidden>
+  <button type="button" id="backSearch" class="text">‹ 返回搜索</button>
+  <div class="film-fields"><div id="filmPreview"></div><div><label>片名<input name="cn" required maxlength="140"></label><label>原名或英文名<input name="en" maxlength="180"></label></div></div>
+  <div class="two"><label>上映年份<input name="year" type="number" min="1870" max="2200" placeholder="选填"></label><label>片长（分钟）<input name="runtime" type="number" min="1" max="10000" placeholder="选填"></label></div>
+  <div class="two"><label>导演<input name="director" maxlength="180" placeholder="选填"></label><label>IMDb 编号或链接<input name="imdb" maxlength="250" placeholder="tt…"></label></div>
+  <div class="two"><label>观看状态<select name="status"><option>想看</option><option>在看</option><option>已看完</option><option>想重温</option><option>弃看</option><option>未看</option></select></label><label>已看分钟<input name="elapsed" type="number" min="0" max="10000"></label></div>
+  <div class="two"><label>观看日期<input name="viewed" type="date"></label><label>我的评分 / 10<input type="number" name="score" min="0" max="10" step="0.5" placeholder="选填"></label></div>
+  <label>观后感<textarea name="notes" rows="2" maxlength="16000" placeholder="记录喜欢的台词和想法…"></textarea></label>
+  <div id="filmError" role="alert"></div>
+  <div class="spread film-save"><button class="text" type="button" id="removeFilm">移出片单</button><button id="saveFilm" class="primary" type="submit">加入片单</button></div>
+ </form>
+</dialog>
+<dialog id="filmInfo"><button aria-label="关闭" class="close">×</button><h2>电影时长怎么计算</h2><p id="filmExact"></p><p>标记为已看完或想重温的电影按完整片长计算，在看或弃看按已看分钟计算。每部电影只统计一次，电视剧另计。</p><p id="filmUnknown"></p></dialog>
+
 <dialog id="manage"><button class="close" aria-label="关闭">×</button><h2>设备与同步</h2>
 <p id="syncInfo"></p><p id="timing"></p>
 <button id="syncNow">立即同步</button> <button id="copy" class="primary">复制同步码</button>
-<p class="hint">在另一台设备打开同一网址，粘贴同步码。持有此码的人可以查看和编辑你的剧单，请私下保存。</p>
+<p class="hint">在另一台设备打开同一网址，粘贴同步码。持有此码的人可以查看和编辑你的电影和电视剧收藏，请私下保存。</p>
 <p class="hint">从 V2.4 迁移时，先在旧页面点「备份记录」，再在这里点「恢复备份」。</p>
 <button id="logout" class="text">断开本机并清除本机缓存</button></dialog>
 <dialog id="methodDlg"><button class="close" aria-label="关闭">×</button><h2>观看时长怎么计算</h2><p id="exact"></p><p>按累计已看集数，依次相加每集正片时长。已看完和想重温会记到标记当日的最后一集，新集需单独记录。重看不重复计时。</p>
@@ -228,6 +368,7 @@ function merge(a,b){
 function catalogue(seed,added,metadata){
  const rows=seed.map(x=>enrich(x,metadata)),originals=new Map(rows.map(x=>[x.id,x]));
  for(const x of Object.values(added)){
+   if(isMovie(x))continue;
    if(!x.seasonOf){rows.push(enrich(x,metadata));continue}
    const series=originals.get(x.seasonOf), season=x.season;
    if(!series||!Number.isInteger(season)||season<1)throw Error('Unknown season');
@@ -245,6 +386,56 @@ function catalogue(seed,added,metadata){
    rows.push(separate)
  }
  return rows
+}
+const movieStates=['想看','在看','已看完','想重温','弃看','未看'];
+const isMovie=x=>x?.kind==='movie';
+const titleID=s=>String(s||'').trim().match(/^(?:https?:\/\/(?:www\.|m\.)?imdb\.com\/title\/)?(tt\d{7,12})(?:[/?#].*)?$/i)?.[1]?.toLowerCase()||'';
+function filmMinutes(value){
+ const s=String(value||'').trim(),h=s.match(/(\d+)\s*h/i),m=s.match(/(\d+)\s*(?:m|min)/i);
+ const n=h||m?Number(h?.[1]||0)*60+Number(m?.[1]||0):Number(s);
+ return n>0&&n<=10000?Math.round(n):0
+}
+function artwork(url,id){
+ const s=String(url||'');
+ if(/^https:\/\/(?:images\.metahub\.space|m\.media-amazon\.com|image\.tmdb\.org|images-na\.ssl-images-amazon\.com)\/[a-z0-9._~%/?=+&@,-]+$/i.test(s))return s;
+ return titleID(id)?'https://images.metahub.space/poster/medium/'+titleID(id)+'/img':''
+}
+function cleanFilm(x){
+ const code=titleID(x.imdb);
+ if(!/^custom[A-Za-z0-9_-]{1,80}$/.test(x.id)||typeof x.cn!=='string'||!x.cn.trim()||x.imdb&&!code)throw Error('电影资料不完整');
+ return {id:x.id,kind:'movie',cn:x.cn.trim().slice(0,140),en:String(x.en||'').slice(0,180),year:Number.isInteger(+x.year)&&x.year>=1870&&x.year<=2200?+x.year:null,director:String(x.director||'').slice(0,180),imdb:code,runtime:filmMinutes(x.runtime),poster:artwork(x.poster,code),rating:+x.rating>0&&+x.rating<=10?+x.rating:null}
+}
+function movieProgress(runtime,record){
+ if(finished(record.status))return runtime;
+ if(!['在看','弃看'].includes(record.status))return 0;
+ return Math.min(runtime||10000,filmMinutes(record.elapsed))
+}
+function movieRecord(x,r){
+ const status=r.status||'想看';
+ if(!movieStates.includes(status))throw Error('电影状态有误');
+ return {status,elapsed:movieProgress(x.runtime,{...r,status}),score:r.score!==''&&r.score!=null&&+r.score>=0&&+r.score<=10?String(r.score):'',viewed:/^\d{4}-\d\d-\d\d$/.test(r.viewed)?r.viewed:'',notes:String(r.notes??'').slice(0,16000),updated:Number(r.updated)||0,archived:r.archived===true}
+}
+function moviesOf(items,records,meta){
+ return Object.values(items).filter(isMovie).map(raw=>{
+  const x=cleanFilm(raw),r=movieRecord(x,records[x.id]||{}),data=meta[x.imdb]||{};
+  return {...x,r,rating:data.rating??x.rating,votes:data.votes||0}
+ })
+}
+function movieStats(data){
+ const active=data.filter(x=>!x.r.archived);
+ const counts={};let seen=0,total=0,unknown=0;
+ for(const x of active){
+   counts[x.r.status]=(counts[x.r.status]||0)+1;
+   seen+=x.r.elapsed;total+=x.runtime;if(!x.runtime)unknown++
+ }
+ return {counts,n:active.length,done:(counts['已看完']||0)+(counts['想重温']||0),seen,total,unknown}
+}
+function filmResults(data,query,status,year,sort,archived){
+ const norm=s=>String(s).toLowerCase().replace(/[\s·：:–.，,-]/g,'');
+ const q=norm(query);
+ const results=data.filter(x=>x.r.archived===archived&&(status==='全部状态'||x.r.status===status)&&(year==='全部年份'||year===String(x.year))&&norm([x.cn,x.en,x.director,x.imdb].join(' ')).includes(q));
+ const val=x=>sort==='recent'?x.r.updated:sort==='score'?(x.r.score===''?-1:+x.r.score):sort==='viewed'?Number(x.r.viewed.replaceAll('-','')):sort==='runtime'?-(x.runtime||Infinity):Number(x[sort])||0;
+ return results.sort((a,b)=>val(b)-val(a)||b.r.updated-a.r.updated||a.cn.localeCompare(b.cn,'zh-CN'))
 }
 const root='https://bpdsthpvossyrvhkogib.supabase.co',pub='sb_publishable_W2FZVSMRikC3eDxO8GlVqQ_ABVjB-Y7',ns='watchcloud.v3.';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -264,6 +455,7 @@ function state(s){
  $('state').textContent=s;$('cloud').toggleAttribute('data-pending',s!=='已同步');
  $('syncInfo').textContent=s+' · 最近同步 '+asDate(lastSync);
  $('timing').textContent='IMDb 评分 '+asDate(rated)+' · 分集资料 '+asDate(air)+'。每日自动检查，数据源未匹配时沿用已有资料。';
+ $('filmFresh').textContent='IMDb 评分 '+asDate(rated);
  $('fresh').textContent='IMDb '+asDate(rated)+' · 分集 '+asDate(air)
 }
 function cached(){
@@ -299,7 +491,7 @@ function setEnded(value,reflect=true){
 }
 setEnded(endedOnly,false);
 $('ended').onclick=()=>{setEnded(!endedOnly);render()};
-window.addEventListener('hashchange',()=>{setEnded(location.hash==='#ended',false);if(list.length)render()});
+window.addEventListener('hashchange',()=>{setEnded(location.hash==='#ended',false);switchView()});
 // A separately listed season can have its own TVmaze entry and release status.
 async function checkSeasons(){
  const keys=[...new Set(list.map(seasonKey).filter(Boolean))];
@@ -323,7 +515,7 @@ async function checkSeasons(){
  }
 }
 function build(){list=catalogue(base,extras,meta);byId=new Map(list.map(x=>[String(x.id),x]));years();checkSeasons()}
-function showApp(){$('gate').hidden=true;$('app').hidden=false;$('cloud').hidden=false}
+function showApp(){$('gate').hidden=true;$('app').hidden=false;$('cloud').hidden=false;$('sections').hidden=false}
 function spinner(v){$('enter').disabled=v;$('enter').textContent=v?'正在连接…':'打开我的剧单'}
 function journal(){save('pending',merge(sending,pending))}
 function queue(change){
@@ -345,7 +537,7 @@ async function sync(restore=null){
    if(out.meta)meta=out.meta;
    rev=out.rev;mrev=out.mrev;rated=out.rated;air=out.aired;
    if(rebuild)build();
-   if(rebuild||restore||previous!==JSON.stringify(records)){if(!restore&&!first&&$('grid').contains(document.activeElement)){dirty=true;stats()}else render()}
+   if(rebuild||restore||previous!==JSON.stringify(records)){if(movieView)renderMovies();else if(!restore&&!first&&$('grid').contains(document.activeElement)){dirty=true;stats()}else render()}
    if(rebuild||out.records||first)cached();
    if(changed(sending)||restore){sending=blank();journal()}lastSync=Date.now();online=true;state(changed(pending)?'待同步':'已同步');
    if(restore)notice('已恢复备份并同步')
@@ -405,6 +597,7 @@ function tile(x){
  ${x.note?`<p>${esc(x.note)}</p>`:''}</details></article>`
 }
 function render(){
+ if(movieView){renderMovies();return}
  dirty=false;stats();const a=filtered(),opened=new Set([...$('grid').querySelectorAll('details[open]')].map(el=>el.parentElement.id));
  $('count').textContent=endedOnly?'已完结 · '+a.length+' 部':'显示 '+a.length+' 部剧集';
  $('grid').innerHTML=a.length?a.map(tile).join(''):'<p class="hint">当前筛选暂无剧集</p>';
@@ -491,13 +684,16 @@ $('newform').onsubmit=e=>{
 };
 $('export').onclick=()=>{
  const a=document.createElement('a');a.download='watchlist-backup.json';
- a.href=URL.createObjectURL(new Blob([JSON.stringify({cloudVersion:3,records,extra:Object.values(extras)},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({cloudVersion:4,records,extra:Object.values(extras)},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 };
 function cleanBackup(s){
  if(!s||!s.records||Array.isArray(s.records)||typeof s.records!=='object'||!Array.isArray(s.extra))throw Error();
  const r=blank(),allowed=new Map(base.map(x=>[String(x.id),enrich(x,meta)]));
  for(const x of s.extra){
    if(typeof x.id!=='string'||!/^custom[A-Za-z0-9_-]{1,80}$/.test(x.id)||typeof x.cn!=='string'||allowed.has(x.id))throw Error();
+   if(isMovie(x)){
+     const film=cleanFilm(x);r.extras[x.id]=film;allowed.set(x.id,film);continue
+   }
    const n=Array.isArray(x.minutes)?x.minutes.length:0;if(n>5000)throw Error();
    const a={id:x.id,cn:x.cn,en:String(x.en||''),year:Number(x.year)||null,minutes:(x.minutes||[]).map(v=>Math.min(600,Math.max(0,+v||0))),episodeKeys:Array.from({length:n},(_,i)=>[1,i+1]),estimated:n,imdb:String(x.imdb||'').match(/^tt\d{7,12}$/)?.[0]||''};
    if(x.seasonOf){
@@ -510,7 +706,9 @@ function cleanBackup(s){
    for(const a of catalogue(base,r.extras,meta))allowed.set(String(a.id),a);
  }
  for(const [id,v] of Object.entries(s.records)){
-   if(!allowed.has(id)||!v||typeof v!=='object'||v.status&&!statuses.includes(v.status))throw Error();
+   if(!allowed.has(id)||!v||typeof v!=='object')throw Error();
+   if(isMovie(allowed.get(id))){r.records[id]=movieRecord(allowed.get(id),v);continue}
+   if(v.status&&!statuses.includes(v.status))throw Error();
    const p={status:v.status||'未看',progress:String(v.progress??''),score:String(v.score??''),notes:String(v.notes??''),updated:Number(v.updated)||0};
    p.watched=finished(p.status)&&!s.cloudVersion?(base.find(x=>String(x.id)===id)||allowed.get(id)).minutes.length:watched(allowed.get(id),v);
    if(id==='322')p.elleCorrected=true;
@@ -522,8 +720,17 @@ $('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  if(!online||busy||changed(pending))return alert('请在同步完成后再恢复备份');
- let r;try{r=cleanBackup(JSON.parse(await f.text()))}catch{return alert('无法读取备份，请选择原版或云端版导出的 JSON 文件')}
- if(confirm('将用备份里的 '+Object.keys(r.records).length+' 条记录和 '+Object.keys(r.extras).length+' 部新增剧集覆盖当前云端记录，所有设备将同步。确认恢复？')){await sync(r);reset()}
+ let r,legacy;try{const src=JSON.parse(await f.text());r=cleanBackup(src);legacy=!(Number(src.cloudVersion)>=4)}catch{return alert('无法读取备份，请选择原版或云端版导出的 JSON 文件')}
+ if(legacy){
+   for(const x of Object.values(extras).filter(isMovie)){
+     if(r.extras[x.id])return alert('备份中有重复编号，已停止恢复。');
+     r.extras[x.id]=x;if(records[x.id])r.records[x.id]=records[x.id]
+   }
+ }
+ const films=Object.values(r.extras).filter(isMovie).length;
+ if(confirm((legacy?'这是旧版备份，只覆盖电视剧，保留现有电影。':'将覆盖所有设备上的电视剧和电影记录，备份含 '+films+' 部电影（含已移除）。')+'确认恢复？')){
+   await sync(r);if(movieView){archivedFilms=false;filmReset()}else reset()
+ }
 };
 $('join').onsubmit=e=>{e.preventDefault();code=$('pass').value.trim().toLowerCase();if(!/^[a-f0-9]{48}$/.test(code)){$('gateInfo').textContent='请粘贴完整的 48 位同步码。';code='';return}sync()};
 $('syncNow').onclick=async()=>{await sync();$('syncInfo').textContent=$('state').textContent+' · 最近同步 '+asDate(lastSync)};
@@ -536,6 +743,236 @@ window.addEventListener('online',()=>sync());
 window.addEventListener('storage',e=>{if(e.key===ns+'key'&&e.newValue===null)location.reload()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden||changed(pending))sync()});
 setInterval(()=>{if(!document.hidden&&base.length&&!busy)sync()},20000);
+let movieView=false, archivedFilms=false,editingFilm=null,foundFilms=[],lookupRun=0;
+const movieForm=$('filmForm'),field=k=>movieForm.elements.namedItem(k);
+const allMovies=()=>moviesOf(extras,records,meta);
+const activeMovies=()=>filmResults(allMovies(),$('filmQuery').value,$('filmFilter').value,$('filmYear').value,$('filmSort').value,archivedFilms);
+function switchView(){
+ movieView=location.hash==='#movies';
+ $('movies').hidden=!movieView;$('television').hidden=movieView;
+ for(const [id,active] of [['moviesLink',movieView],['tvLink',!movieView]]){
+  if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')
+ }
+ document.title=movieView?'电影 · My Watchlist':'My Watchlist';
+ if(!base.length)return;
+ if(movieView){observer.disconnect();queuePics.length=0;renderMovies()}
+ else render()
+}
+function filmPoster(x){
+ const img=artwork(x.poster,x.imdb);if(!img)return '';
+ return '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(img)+'">'
+}
+function filmTile(x){
+ const r=x.r,minutes=r.elapsed,ratio=x.runtime?Math.min(100,minutes*100/x.runtime):0;
+ const info=[x.runtime?x.runtime+' 分钟':'片长待填',x.director].filter(Boolean).join(' · ');
+ const status=movieStates.map(s=>'<option '+(s===r.status?'selected':'')+'>'+s+'</option>').join('');
+ const label=x.imdb?'<a href="https://www.imdb.com/title/'+x.imdb+'/" rel="noopener" target="_blank">★ '+(x.rating?esc(Number(x.rating).toFixed(1)):'—')+' IMDb ↗</a>':'';
+ return `<article class="tile" id="film-${x.id}" data-film="${x.id}">
+ <button class="poster" data-do="open" aria-label="查看电影 ${esc(x.cn)}"><span>${esc(x.en||x.cn)}</span>${filmPoster(x)}${r.score!==''?'<b class="badge">我的评分 '+esc(r.score)+'</b>':''}</button>
+ <div class="spread rating"><span>${x.year||'年份未填'}</span><b>${label}</b></div>
+ <div><h3>${esc(x.cn)}</h3><div class="en" title="${esc(x.en)}">${esc(x.en)||'&nbsp;'}</div></div>
+ <div class="meta" title="${esc(info)}">${esc(info)}</div>
+ ${r.archived?'<button data-do="restore">放回片单</button>':'<select aria-label="'+esc(x.cn)+'观看状态">'+status+'</select>'}
+ ${r.status==='在看'?'<div class="bar"><i style="width:'+ratio+'%"></i></div><div class="meta">已看 '+minutes+' 分钟</div>':''}
+ ${r.viewed?'<div class="meta">观看于 '+r.viewed+'</div>':''}
+ <button class="text film-edit" data-do="open">观影记录与评价 ↗</button></article>`
+}
+function renderMovies(){
+ const data=allMovies(),s=movieStats(data),arch=data.length-s.n;
+ if(!arch)archivedFilms=false;
+ const empty=!s.n&&!archivedFilms;
+ $('filmLibrary').hidden=empty;$('firstFilm').hidden=!empty;
+ $('pickFilm').hidden=empty||archivedFilms;$('filmArchive').hidden=!arch;
+ $('filmArchive').textContent=archivedFilms?'返回片单':'已移除 '+arch;
+ const year=$('filmYear').value;
+ $('filmYear').innerHTML='<option>全部年份</option>'+[...new Set(data.filter(x=>x.r.archived===archivedFilms&&x.year).map(x=>x.year))].sort((a,b)=>b-a).map(y=>'<option>'+y+'</option>').join('');
+ if([...$('filmYear').options].some(o=>o.value===year))$('filmYear').value=year;
+ const pct=s.n?100*s.done/s.n:0;
+ $('filmRate').textContent=pct.toFixed(1)+'% · '+s.done+'/'+s.n+' 部';
+ $('filmBar').style.width=pct+'%';
+ $('filmStats').innerHTML=[['全部收藏','全部状态'],['想看','想看'],['在看','在看'],['已看完','已看完']].map(([label,v],i)=>`<button class="metric" data-filter="${v}" aria-pressed="${!archivedFilms&&$('filmFilter').value===v}"><b>${i?s.counts[v]||0:s.n}</b><small>${label}</small></button>`).join('');
+ const measured=sum(data.filter(x=>!x.r.archived&&x.runtime).map(x=>x.r.elapsed));
+ const fraction=s.total?measured*100/s.total:0;
+ $('filmTime').innerHTML=[['累计观影',hrs(s.seen),'h'],['待看时长',hrs(Math.max(0,s.total-measured)),'h'],['收藏总片长',hrs(s.total),'h'],['片长完成率',fraction.toFixed(1),'%']].map(([name,n,u])=>`<div class="metric"><b>${n}<em>${u}</em></b><small>${name}</small></div>`).join('');
+ $('filmTimeBar').style.width=fraction+'%';
+ $('filmExact').textContent='累计观看 '+duration(s.seen)+'，已知总片长 '+duration(s.total)+'。';
+ $('filmUnknown').textContent='还有 '+s.unknown+' 部未填片长。待看时长和片长完成率只统计已知片长的电影。想重温也计入已完成部数。';
+ const rows=activeMovies();
+ $('filmCount').textContent=(archivedFilms?'已移除 · ':'显示 ')+rows.length+' 部电影';
+ $('filmGrid').innerHTML=rows.length?rows.map(filmTile).join(''):empty?'':'<p class="hint">当前筛选没有电影。</p>';
+ $('filmFresh').textContent='IMDb 评分 '+asDate(rated)
+}
+function filmReset(status='全部状态'){
+ $('filmQuery').value='';$('filmFilter').value=status;$('filmYear').value='全部年份';
+ renderMovies()
+}
+$('movies').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+$('filmDlg').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+$('filmStats').onclick=e=>{const b=e.target.closest('[data-filter]');if(b){archivedFilms=false;filmReset(b.dataset.filter)}};
+$('filmArchive').onclick=()=>{archivedFilms=!archivedFilms;filmReset()};
+$('filmHelp').onclick=()=>$('filmInfo').showModal();
+$('filmBackup').onclick=()=>$('export').click();
+$('filmRestore').onclick=()=>$('file').click();
+for(const key of ['filmQuery','filmFilter','filmYear','filmSort'])$(key).addEventListener(key==='filmQuery'?'input':'change',renderMovies);
+$('pickFilm').onclick=()=>{
+ const candidates=activeMovies().filter(x=>['想看','未看','想重温'].includes(x.r.status));
+ if(!candidates.length)return notice('当前筛选没有待看的电影');
+ const film=candidates[Math.floor(Math.random()*candidates.length)];
+ const target=$('film-'+film.id);target.scrollIntoView({block:'center',behavior:'smooth'});target.classList.add('picked');
+ notice('今晚看《'+film.cn+'》');setTimeout(()=>target.classList.remove('picked'),3600)
+};
+function saveMovie(id,patch,movie){
+ const a={records:{[id]:{...patch,updated:Date.now()}},extras:{}};
+ if(movie)a.extras[id]=movie;
+ ({records,extras}=merge({records,extras},a));queue(a)
+}
+$('filmGrid').onchange=e=>{
+ if(e.target.tagName!=='SELECT')return;
+ const id=e.target.closest('article').dataset.film,x=allMovies().find(x=>x.id===id),status=e.target.value;
+ if(!x)return;
+ const elapsed=finished(x.r.status)&&status==='在看'?0:movieProgress(x.runtime,{...x.r,status});
+ saveMovie(id,{status,elapsed});renderMovies()
+};
+$('filmGrid').onclick=e=>{
+ const b=e.target.closest('[data-do]');if(!b)return;
+ const id=b.closest('article').dataset.film,x=allMovies().find(x=>x.id===id);if(!x)return;
+ if(b.dataset.do==='restore'){saveMovie(id,{archived:false});renderMovies();notice('已放回片单');return}
+ editFilm(x,true)
+};
+const localDate=()=>{const d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+function elapsedField(){
+ const state=field('status').value,done=finished(state);
+ field('elapsed').disabled=!['在看','弃看'].includes(state);
+ if(field('elapsed').disabled)field('elapsed').value=done?field('runtime').value||0:0;
+ field('elapsed').max=field('runtime').value||'10000'
+}
+field('status').onchange=elapsedField;field('runtime').oninput=elapsedField;
+function showFilmDialog(){
+ if(!$('filmDlg').open)$('filmDlg').showModal();$('filmDlg').scrollTop=0
+}
+function editFilm(item={},editing=false){
+ lookupRun++;editingFilm={item,editing,source:editing?cleanFilm(extras[item.id]):null};
+ const r=item.r||{};
+ $('finder').hidden=true;movieForm.hidden=false;movieForm.reset();$('filmError').textContent='';
+ $('backSearch').hidden=editing;$('removeFilm').hidden=!editing||!!r.archived;
+ $('filmDialogTitle').textContent=editing?'观影记录':'添加电影';
+ $('saveFilm').textContent=editing?'保存修改':'加入片单';
+ for(const k of ['cn','en','director','imdb','year','runtime'])field(k).value=item[k]||'';
+ field('status').value=r.status||'想看';field('score').value=r.score??'';field('elapsed').value=r.elapsed||0;
+ field('viewed').value=r.viewed||'';field('viewed').max=localDate();field('notes').value=r.notes||'';
+ elapsedField();$('filmPreview').innerHTML='▶'+filmPoster(item);showFilmDialog();
+ if(!item.cn)field('cn').focus()
+}
+function openFinder(term=''){
+ lookupRun++;$('finder').hidden=false;movieForm.hidden=true;editingFilm=null;
+ $('filmDialogTitle').textContent='添加电影';$('matches').replaceChildren();$('lookup').value=term;
+ $('lookupState').textContent='支持中英文片名、IMDb 编号和链接。';
+ showFilmDialog();$('lookup').focus();if(term)lookupFilms(term)
+}
+$('newFilm').onclick=()=>openFinder();
+$('manualFirst').onclick=()=>editFilm({cn:$('firstSearch').querySelector('input').value.trim()});
+$('manualFilm').onclick=()=>{const q=$('lookup').value.trim(),id=titleID(q);editFilm({cn:id?'':q,imdb:id})};
+$('backSearch').onclick=()=>openFinder($('lookup').value);
+$('filmDlg').addEventListener('close',()=>{lookupRun++;editingFilm=null});
+$('filmSearch').onsubmit=e=>{e.preventDefault();lookupFilms($('lookup').value.trim())};
+$('firstSearch').onsubmit=e=>{e.preventDefault();const q=e.target.querySelector('input').value.trim();if(q)openFinder(q)};
+$('removeFilm').onclick=()=>{
+ const x=editingFilm?.item;if(!x?.id||!confirm('将《'+x.cn+'》移出片单？可在「已移除」中恢复。'))return;
+ saveMovie(x.id,{archived:true});$('filmDlg').close();renderMovies();notice('已移出片单')
+};
+movieForm.onsubmit=e=>{
+ e.preventDefault();const {item,editing,source:opened}=editingFilm;
+ const raw=field('imdb').value.trim(),im=titleID(raw),cn=field('cn').value.trim(),year=Number(field('year').value)||null;
+ const fail=s=>$('filmError').textContent=s;
+ if(!cn||raw&&!im)return fail('请检查片名和 IMDb 编号。');
+ const id=editing?item.id:'customFilm'+crypto.randomUUID();
+ const same=allMovies().find(x=>x.id!==id&&(im&&im===x.imdb||(!im||!x.imdb)&&x.cn.toLowerCase()===cn.toLowerCase()&&x.year===year));
+ if(same)return fail(same.r.archived?'这部电影已在「已移除」中，可以直接恢复。':'这部电影已在你的片单里。');
+ if(im&&list.some(x=>x.imdb===im))return fail('该 IMDb 编号已用于电视剧，请核对。');
+ const sameID=im===(item.imdb||''),x=cleanFilm({id,cn,year,imdb:im,en:field('en').value.trim(),director:field('director').value.trim(),runtime:field('runtime').value,poster:sameID?item.poster:'',rating:sameID?(editing?opened.rating:item.rating):null});
+ const r=movieRecord(x,{status:field('status').value,elapsed:field('elapsed').value,viewed:field('viewed').value,score:field('score').value,notes:field('notes').value,archived:!!item.r?.archived});
+ const patch={};for(const k of ['status','elapsed','viewed','score','notes'])if(!editing||r[k]!==item.r[k])patch[k]=r[k];
+ if(editing&&!extras[id])return fail('云端记录已变化，请重新打开。');
+ const edited=editing&&JSON.stringify(opened)!==JSON.stringify(x);
+ if(editing&&edited&&JSON.stringify(cleanFilm(extras[id]))!==JSON.stringify(opened))return fail('另一台设备已修改影片资料，请重新打开核对。');
+ if(editing&&Object.keys(patch).some(k=>movieRecord(x,rec(id))[k]!==item.r[k]&&k!=='elapsed'))return fail('另一台设备已修改这项记录，请重新打开核对。');
+ if(!editing||edited||Object.keys(patch).length)saveMovie(id,patch,!editing||edited?x:null);
+ $('filmDlg').close();
+ if(!editing){archivedFilms=false;$('filmSort').value='recent';filmReset();$('firstSearch').reset()}else renderMovies();
+ notice(editing?'已保存':'已加入电影片单')
+};
+
+async function fetchMovieData(url,timeout=10000){
+ const r=await fetch(url,{signal:AbortSignal.timeout(timeout),credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!r.ok)throw Error('No response');
+ return r.json()
+}
+const cinema='https://v3-cinemeta.strem.io';
+function cinemetaMovie(m){
+ const imdb=titleID(m?.imdb_id||m?.id);if(!imdb||!m.name||m.type&&m.type!=='movie')return null;
+ return {imdb,cn:m.name,en:m.name,year:parseInt(m.year||m.releaseInfo)||null,director:[m.director||''].flat().filter(Boolean).join(' / '),rating:Number(m.imdbRating)||null,poster:artwork(m.poster,imdb),runtime:filmMinutes(m.runtime)}
+}
+async function getByIMDb(imdb){
+ const d=await fetchMovieData(cinema+'/meta/movie/'+imdb+'.json',7500);
+ const x=cinemetaMovie(d.meta);if(!x||x.imdb!==imdb)throw Error('No matching movie');return x
+}
+async function findByTitle(term){
+ const d=await fetchMovieData(cinema+'/catalog/movie/top/search='+encodeURIComponent(term)+'.json');
+ return (d.metas||[]).map(cinemetaMovie).filter(Boolean).slice(0,9)
+}
+const wikidata=params=>fetchMovieData('https://www.wikidata.org/w/api.php?'+new URLSearchParams({format:'json',origin:'*',...params}));
+async function wikiMovies(q){
+ const cn=/[\u3400-\u9fff]/u.test(q);
+ const found=await wikidata({action:'wbsearchentities',search:q,language:cn?'zh':'en',uselang:cn?'zh-cn':'en',type:'item',limit:12});
+ const hits=(found.search||[]).filter(x=>/^Q[0-9]+$/.test(x.id)).sort((a,b)=>Number(/电影|電影|film|movie/i.test(b.description))-Number(/电影|電影|film|movie/i.test(a.description))).slice(0,5);
+ if(!hits.length)return [];
+ const details=await wikidata({action:'wbgetentities',ids:hits.map(x=>x.id).join('|'),props:'labels|claims',languages:'zh-cn|zh-hans|zh|en'});
+ const out=[];
+ for(const h of hits){
+  const obj=details.entities?.[h.id],label=k=>obj?.labels?.[k]?.value;
+  const values=k=>(obj?.claims?.[k]||[]).filter(a=>a.rank!=='deprecated').map(a=>a.mainsnak.datavalue?.value).filter(Boolean);
+  const imdb=values('P345').map(titleID).find(Boolean);
+  if(!imdb||!(/电影|電影|film|movie/i.test(h.description)||values('P31').some(v=>['Q11424','Q24869','Q202866','Q506240','Q93204'].includes(v.id)))||/电视剧|電視劇|television series|TV series/i.test(h.description))continue;
+  const dates=values('P577').map(d=>Number(d.time?.slice(1,5))).filter(y=>y>=1870&&y<=2200).sort((a,b)=>a-b);
+  const v=values('P2047')[0],amount=Number(v?.amount)||0,unit=v?.unit?.split('/').pop();
+  out.push({imdb,cn:label('zh-cn')||label('zh-hans')||label('zh')||h.label,en:label('en')||'',year:dates[0]||null,runtime:filmMinutes(unit==='Q11574'?amount/60:unit==='Q25235'?amount*60:amount),poster:artwork('',imdb)})
+ }
+ return out
+}
+async function lookupFilms(q){
+ if(!q)return;
+ const seq=++lookupRun,id=titleID(q),status=$('lookupState'),matches=$('matches');
+ status.textContent='正在查找影片…';matches.replaceChildren();foundFilms=[];
+ let hits=[],error=false;
+ try{
+   if(id)hits=[await getByIMDb(id)];
+   else{
+     const cn=/[\u3400-\u9fff]/u.test(q),first=cn?wikiMovies:findByTitle,second=cn?findByTitle:wikiMovies;
+     try{hits=await first(q)}catch{error=true}
+     if(seq!==lookupRun)return;
+     if(!hits.length)hits=await second(q)
+   }
+ }catch{error=true}
+ if(seq!==lookupRun)return;
+ foundFilms=hits.filter((x,i)=>hits.findIndex(m=>m.imdb===x.imdb)===i);
+ status.textContent=foundFilms.length?'选择一部电影，核对资料后加入片单。':error?'暂时查不到资料，可以换英文片名、IMDb 编号或手动录入。':'没有找到匹配的电影，请尝试英文片名或手动录入。';
+ matches.innerHTML=foundFilms.map((x,i)=>`<button type="button" class="match" data-result="${i}"><span class="mini-cover">▶${filmPoster(x)}</span><span><strong>${esc(x.cn)}</strong><small>${esc([x.en!==x.cn?x.en:'',x.year,x.runtime?x.runtime+' 分钟':'',x.rating?'★ '+x.rating:''].filter(Boolean).join(' · '))}</small></span><em>${allMovies().some(f=>f.imdb===x.imdb)?'已收录':'选择 ›'}</em></button>`).join('')
+}
+$('matches').onclick=async e=>{
+ const b=e.target.closest('[data-result]');if(!b)return;
+ const x=foundFilms[Number(b.dataset.result)],prev=allMovies().find(a=>a.imdb===x.imdb);
+ if(prev)return editFilm(prev,true);
+ const seq=++lookupRun;
+ let extra={};
+ if(!x.director||!x.runtime){
+   $('lookupState').textContent='正在补充片长和导演…';
+   try{extra=await getByIMDb(x.imdb)}catch{}
+ }
+ if(seq!==lookupRun)return;
+ editFilm({...x,...extra,cn:x.cn,en:extra.en||x.en,year:extra.year||x.year,runtime:extra.runtime||x.runtime})
+};
+
+switchView();
 (async()=>{
  if(!code)return;
  try{
